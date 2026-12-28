@@ -1,0 +1,29 @@
+{
+ "name": "주간 공부 계획표",
+ "short_name": "공부 계획표",
+ "description": "학교, 학원, 자습 시간을 한눈에 보는 주간 공부 계획표",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#e6f0f8",
+ "theme_color": "#e6f0f8",
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icon-maskable.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

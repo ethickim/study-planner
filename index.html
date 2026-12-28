@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>주간 공부 계획표</title>
+<meta name="claude:search" content="학생이 학교, 학원, 식사, 운동 시간과 과목별 목표 시간을 넣으면 월~일 아침 6시부터 새벽 1시까지의 주간 계획표가 채워지는 도구. 빈 시간에 공부가 자동 배치되고, 표에서 칸을 끌어 옮기거나 길이를 바꿀 수 있으며, 과목별 게이지가 표시된다. 공부 피드백을 남기면 다음 주 목표 시간에 반영된다. A4 가로 PDF와 이미지로 저장하고, 코드로 다른 사람이나 다른 기기에 공유한다. 파스텔 색을 골라 꾸밀 수 있다. Weekly study planner, timetable maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#e6f0f8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="공부 계획표">
+<meta name="description" content="학교, 학원, 자습 시간을 한눈에 보는 주간 공부 계획표">
+<style>@font-face{font-family:'IBM Plex Sans KR';font-weight:400;font-display:swap;src:url(plex-kr-400.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans KR';font-weight:400;font-display:swap;src:url(plex-latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'IBM Plex Sans KR';font-weight:700;font-display:swap;src:url(plex-kr-700.woff2) format('woff2')}
+@font-face{font-family:'IBM Plex Sans KR';font-weight:700;font-display:swap;src:url(plex-latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Jua';font-weight:400;font-display:swap;src:url(jua-kr.woff2) format('woff2')}
+@font-face{font-family:'Jua';font-weight:400;font-display:swap;src:url(jua-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122}
+</style>
+<style>
+:root{color-scheme:light dark;--mid:#8db9de;--ac:#24507a;--bd:#d3e5f5;--pg:#e6f0f8;--bg:light-dark(var(--pg),color-mix(in srgb,var(--mid) 12%,#17181a));--ink:light-dark(#2b2d33,#eeeff1);--card:light-dark(#fff,color-mix(in srgb,var(--mid) 10%,#25272a));--line:light-dark(color-mix(in srgb,var(--mid) 35%,#e6e6e6),#4a4d52);--soft:light-dark(#5b5e66,#b9bcc2);--act:light-dark(var(--ac),var(--bd));--on:light-dark(#fff,#1e2024);--red:light-dark(#c62828,#ff9a90)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif;word-break:keep-all;overflow-x:clip}
+h1{font:400 clamp(30px,4vw,42px)/1.05 "Jua","IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0}
+h2{font-size:18px;margin:0 0 4px}p{margin:0}.hint{color:var(--soft);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:6px 14px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);cursor:pointer;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.go{background:var(--act);color:var(--on);border-color:var(--act)}
+input:not([type=checkbox],[type=color]),select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;background:var(--card)}
+/* 아이폰은 날짜 칸이 제멋대로 넓어져서 다른 입력 칸과 같은 크기로 고정 */
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;height:44px;margin:0;text-align:left}
+input::-webkit-date-and-time-value{text-align:left;margin:0}
+:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+label{display:block;font-size:14px;font-weight:600}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header,main{max-width:1500px;margin:auto;padding:20px max(16px,2vw)}
+#f-name{display:inline-block;width:auto;field-sizing:content;min-width:3.4em;max-width:9em;min-height:0;padding:0 .15em;border:0;border-bottom:3px solid var(--mid);border-radius:0;background:none;text-align:center}
+#f-name::placeholder{color:var(--soft);opacity:.7}
+#side #colbox{padding:8px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:0 10px}#colbox h2{font-size:15px;margin:0}
+#cols{display:grid;grid-template-columns:repeat(9,minmax(0,28px));flex:1 1 230px}
+#cols button,#cols label{width:100%;min-height:0;height:36px;padding:0;display:grid;place-items:center;border:0;background:none;border-radius:50%;cursor:pointer}
+#cols i{display:block;width:20px;height:20px;border-radius:50%;background:var(--c);border:1px solid #0002}
+#cols [aria-pressed=true] i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--act)}
+#cols input{width:20px;height:20px;appearance:none;-webkit-appearance:none;padding:0;border:0;background:none;border-radius:50%;cursor:pointer}
+#cols input::-webkit-color-swatch-wrapper{padding:0}#cols input::-webkit-color-swatch{border-radius:50%;border:2px dashed var(--soft)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding-bottom:0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+main{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+#paper{overflow-x:auto;background:#fff;border-radius:10px;box-shadow:0 1px 3px #0002,0 14px 34px #0000001c}
+#cv{display:block;width:100%;min-width:680px;aspect-ratio:1123/794;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#look{background:var(--card);border-radius:12px;padding:12px 14px;margin-bottom:12px;display:grid;gap:10px}
+#under{margin-top:10px;font-size:14px}
+#warn{margin-top:8px;padding:10px 14px;border-radius:10px;background:var(--card);color:var(--red);font-weight:600;font-size:15px}
+@media(min-width:1020px){main{grid-template-columns:minmax(0,1fr) 370px;align-items:start}#view{position:sticky;top:16px}}
+</style>
+<header><h1><input id="f-name" maxlength="10" placeholder="이름" aria-label="이름" autocomplete="off" spellcheck="false">의 주간 공부 계획표</h1>
+<div class="row"><button id="inst" hidden>앱 설치</button><button id="undo" disabled>되돌리기</button><button id="share">공유·불러오기</button><button id="png">이미지 저장</button><button id="pdf" class="go">PDF 저장</button></div></header>
+<main>
+<div id="view"><div id="look" hidden><p id="lookt" role="status"></p><div class="row"><button id="back" class="go">내 계획표로 돌아가기</button><button id="keep">이걸 내 계획표로 쓰기</button></div></div><div id="paper"><canvas id="cv" role="img" aria-label="A4 가로 주간 계획표 미리보기"></canvas></div>
+<p id="warn" role="status" hidden></p>
+<p id="under">칸을 끌면 다른 요일이나 시간으로 옮겨지고, 아래쪽 끝을 끌면 길이가 바뀝니다. 휴대전화에서는 잠깐 누른 뒤 끄세요. 칸을 누르면 수정, 빈칸을 누르면 추가, 공부 칸의 네모를 누르면 완료입니다.</p></div>
+<style>
+#sug{list-style:none;margin:10px 0 0;padding:0}#sug li{padding:8px 0;border-bottom:1px solid var(--line)}#sug small{display:block;color:var(--soft);font-size:14px}
+#side{display:grid;gap:14px}
+#side section{background:var(--card);border-radius:14px;padding:16px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#items{margin:12px 0 0;padding:0;list-style:none}
+#items button{width:100%;display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;border-width:0 0 1px;border-radius:0;padding:8px 2px}
+#items i,.dot{width:14px;height:14px;border-radius:4px;display:block;border:1px solid #0003}
+#items small{display:block;font-weight:400;color:var(--soft);font-size:14px}
+#items span:last-child{font-size:14px;font-variant-numeric:tabular-nums}
+.sub{display:grid;grid-template-columns:32px minmax(0,1fr) 44px 58px 44px 44px;gap:4px;align-items:center;margin-top:10px}
+.sub b{text-align:center;font-size:14px}.sub button{padding:0}.sub .cc{border:0;background:none;height:44px}.cc i{display:block;width:24px;height:24px;margin:auto;border-radius:50%;background:var(--c);border:2px solid var(--k)}
+.bar{grid-column:2/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden;position:relative}
+.bar i{position:absolute;inset:0 auto 0 0}
+.sub small{grid-column:2/-1;color:var(--soft);font-size:13px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+</style>
+<div id="side">
+<section id="colbox"><h2>계획표 색</h2><div id="cols"></div></section>
+<section><h2>처음 시작하기</h2><p class="hint">지금 보이는 내용은 예시입니다. 가까운 틀을 골라 고치거나 빈 표에서 시작하세요.</p>
+<div class="row" style="margin-top:10px" id="pre"><button data-p="mid">중학생</button><button data-p="high">고등학생</button><button data-p="vac">방학</button><button data-p="blank">빈 표</button></div></section>
+<section><h2>이번 주</h2>
+<label style="margin-top:10px">주간 시작일<input id="f-week" type="date"></label>
+<label style="margin-top:10px">이번 주 다짐<input id="f-goal" maxlength="40" autocomplete="off"></label></section>
+<section><h2>정해진 시간</h2><p class="hint">학교, 학원, 식사, 운동 시간을 넣으세요. 식사와 자습은 학교 시간 안에도 넣을 수 있어요.</p>
+<div class="row" style="margin-top:10px" id="adds"></div><ul id="items"></ul></section>
+<section><h2>공부 과목과 주간 목표</h2><p class="hint">목표 시간만큼 빈 시간에 자동으로 나눠 넣어요. 색 동그라미를 누르면 과목 색이 바뀝니다.</p>
+<div id="subs"></div><button id="addsub" style="margin-top:12px;width:100%">과목 추가</button>
+<details><summary>자동 배치 설정</summary><div class="two">
+<label>평일 공부 시작<select id="o-ws"></select></label><label>평일 공부 끝<select id="o-we"></select></label>
+<label>주말 공부 시작<select id="o-hs"></select></label><label>주말 공부 끝<select id="o-he"></select></label>
+<label>한 번에 최대<select id="o-unit"><option value="30">30분<option value="60">1시간<option value="90">1시간 30분<option value="120">2시간</select></label>
+<label>사이 쉬는 시간<select id="o-brk"><option value="0">없음<option value="10">10분<option value="20">20분<option value="30">30분</select></label></div></details>
+<button id="again" style="margin-top:10px;width:100%">공부 새로 배치</button>
+<button id="undone" style="margin-top:10px;width:100%">완료와 피드백 모두 지우기</button></section>
+<section><h2>이번 주 할 일</h2><label class="hint" for="f-todo">한 줄에 하나씩. 남는 줄은 손으로 쓰는 칸이 됩니다.</label><textarea id="f-todo" rows="5" style="margin-top:8px"></textarea><p class="hint" id="tcut"></p></section>
+<section><h2>돌아보기와 피드백</h2><p class="hint">공부 칸을 눌러 어땠는지 남기면, 다음 주 목표 시간을 아래처럼 제안합니다.</p>
+<ul id="sug"></ul><button id="next" class="go" style="width:100%;margin-top:10px">피드백 반영해 다음 주 만들기</button>
+<label style="margin-top:14px">잘한 점<input id="f-good" maxlength="50" autocomplete="off"></label><label style="margin-top:10px">고칠 점<input id="f-fix" maxlength="50" autocomplete="off"></label></section>
+</div></main>
+<style>
+dialog{border:0;border-radius:16px;padding:20px;width:min(460px,calc(100vw - 24px));max-height:92vh;background:var(--card);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#0009}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chips button{padding:4px 12px}.chips [aria-pressed=true]{background:var(--act);color:var(--on);border-color:var(--act)}
+#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}#days button{padding:0}
+#err{color:var(--red);font-weight:600;font-size:15px;margin-top:10px}
+#dn{width:22px;height:22px;vertical-align:-5px;margin-right:8px}
+#pic img{width:100%;border:1px solid #ccc;margin:12px 0}
+</style>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">일정 추가</h2>
+<div class="chips" id="kinds"></div>
+<label id="lsub">과목<select id="d-sub"></select></label>
+<label style="margin-top:10px"><span id="lname">이름</span><input id="d-name" maxlength="30" autocomplete="off"></label>
+<div class="chips" id="days"></div>
+<div class="two"><label>시작<select id="d-s"></select></label><label>끝<select id="d-e"></select></label></div>
+<label id="ldone" style="margin-top:14px"><input type="checkbox" id="dn">다 했어요</label>
+<div id="lrate"><label style="margin-top:12px">공부해 보니 어땠나요?</label><div class="chips" id="rate"><button data-r="1">잘됐어요</button><button data-r="2">보통이에요</button><button data-r="3">어려웠어요</button></div><label>피드백 메모 (선택)<input id="d-fb" maxlength="50" autocomplete="off" placeholder="예: 분수 나눗셈 다시 보기"></label></div>
+<p id="err" role="alert"></p>
+<div class="row" style="margin-top:16px"><button class="go" id="ok" style="flex:1">저장</button><button id="del">삭제</button><button id="no">닫기</button></div></dialog>
+<dialog id="sh" aria-labelledby="sht"><h2 id="sht">계획표 보내기</h2>
+<p class="hint">코드를 복사해 메신저로 보내세요. 받은 사람은 이 화면의 '받은 계획표 열기'에 붙여 넣으면 됩니다. 이름과 일정이 들어 있으니 아는 사람에게만 보내세요.</p>
+<textarea id="code" rows="3" readonly aria-label="내 계획표 코드" style="margin-top:10px;font-size:14px;word-break:break-all"></textarea>
+<div class="row" style="margin-top:8px"><button id="copy" class="go" style="flex:1">코드 복사</button><button id="shpng">이미지로 저장</button></div>
+<h2 style="margin-top:24px">받은 계획표 열기</h2>
+<p class="hint">다른 기기에서 만든 내 계획표도 이렇게 이어서 쓸 수 있어요. 지금 내 계획표는 지워지지 않습니다.</p>
+<textarea id="got" rows="3" aria-label="받은 코드" placeholder="받은 글을 그대로 붙여 넣으세요" style="margin-top:10px;font-size:16px"></textarea>
+<p id="sherr" role="alert" style="color:var(--red);font-weight:600;font-size:15px"></p>
+<div class="row" style="margin-top:8px"><button id="openc" class="go" style="flex:1">열기</button><button id="shno">닫기</button></div></dialog>
+<dialog id="ios"><h2>아이폰에 앱으로 설치하기</h2><ol style="padding-left:22px"><li>사파리에서 이 페이지를 엽니다.</li><li>공유 버튼(네모에 위쪽 화살표)을 누릅니다.</li><li>'홈 화면에 추가'를 누릅니다.</li></ol><p class="hint">설치한 앱에는 지금 만든 계획표가 따라오지 않을 수 있어요. 그럴 때는 공유·불러오기에서 코드를 복사해 앱에 붙여 넣으세요.</p><button id="iosno" style="margin-top:14px">닫기</button></dialog>
+<dialog id="pic"><h2 id="pt"></h2><p class="hint" id="pm"></p><img id="pi" alt="완성된 계획표"><button id="pc">닫기</button></dialog>
+<script>{
+const $=i=>document.getElementById(i),D='월화수목금토일',A=360,Z=1500;
+const K={school:['학교','#e9edf3'],academy:['학원','#e9e4f5'],meal:['식사','#fbeedb'],sport:['운동','#e1f1e4'],rest:['휴식·기타','#f2f1ee'],study:['공부','#2f6fed']};
+const C=[['#f8b9ae','#8f2a1c'],['#aed0f3','#174a80'],['#b5ddb3','#23592a'],['#fad296','#77480a'],['#cfc0f1','#4c3391'],['#a6ddd9','#0f5453'],['#f6bcd3','#86234f'],['#cfd5dc','#37424e'],['#f2e28f','#5f5000']];
+const COL={하늘:'#8db9de',민트:'#8ccdb9',연두:'#a9c98a',살구:'#f3ab91',분홍:'#ee9dba',라벤더:'#b3a2dd',버터:'#e6c96f',회색:'#a5abb3'};
+/* 고른 색 하나에서 머리띠, 배경, 글자색을 만든다 */
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mix=(a,b,t)=>'#'+rgb(a).map((v,i)=>Math.round(v+(rgb(b)[i]-v)*t).toString(16).padStart(2,'0')).join('');
+const lum=h=>rgb(h).reduce((t,v,i)=>t+[.2126,.7152,.0722][i]*((v/255)**2.2),0);
+function tone(){const mid=/^#[0-9a-f]{6}$/i.test(S.col)?S.col:COL.하늘;let ac=mid;while(lum(ac)>.085)ac=mix(ac,'#101014',.08);return{mid,ac,bd:mix(mid,'#ffffff',.62),pg:mix(mid,'#ffffff',.8),wk:mix(mid,'#ffffff',.92)}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const hm=t=>{const m=t>1440?t-1440:t;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const du=m=>{const h=m/60|0,r=m%60;return h&&r?h+'시간 '+r+'분':h||!r?h+'시간':r+'분'};
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const monday=d=>{d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
+const I=(c,n,d,a,b)=>({c,n,d:[...d].map(Number),s:toM(a),e:toM(b)}),toM=t=>{const[h,m=0]=String(t).split(':');return h*60+ +m};
+const base={ws:960,we:1380,hs:540,he:1320,unit:60,brk:10};
+const P={
+mid:{items:[I('meal','아침','01234','7:30','8:00'),I('school','학교','01234','8:30','15:30'),I('sport','태권도','13','16:00','17:00'),I('academy','수학 학원','024','16:30','18:20'),I('academy','영어 학원','13','17:10','18:30'),I('meal','저녁','0123456','18:40','19:20'),I('meal','아침','56','8:20','9:00'),I('meal','점심','0123456','12:30','13:20'),I('sport','축구','5','10:00','11:30'),I('rest','가족 시간','6','14:00','17:00'),I('rest','씻고 잘 준비','0123456','23:00','23:30')],subs:[['수학',5],['영어',4],['국어',3],['과학',3],['사회',2]],opt:{},goal:'하루에 하나씩, 끝까지 해내기',todo:'수학 문제집 3단원 풀기\n영어 단어 100개 외우기\n과학 수행평가 자료 찾기'},
+high:{items:[I('meal','아침','01234','7:00','7:30'),I('school','학교','01234','8:00','16:30'),I('meal','저녁','0123456','18:00','18:50'),I('academy','수학 학원','02','19:00','21:30'),I('academy','영어 학원','13','19:00','21:00'),I('academy','국어 학원','5','14:00','16:30'),I('sport','헬스','4','17:00','17:50'),I('sport','농구','6','16:00','17:30'),I('meal','아침','56','8:20','9:00'),I('meal','점심','0123456','12:30','13:20')],subs:[['수학',8],['국어',5],['영어',5],['과학탐구',4],['사회탐구',3]],opt:{ws:1010,we:1430,he:1400,unit:90},goal:'계획한 만큼은 꼭 채우기',todo:'모의고사 오답 정리\n수학 기출 2회분\n영어 지문 10개'},
+vac:{items:[I('meal','아침','0123456','8:00','8:40'),I('meal','점심','0123456','12:30','13:20'),I('meal','저녁','0123456','18:30','19:20'),I('academy','수학 학원','024','14:00','16:00'),I('academy','영어 학원','13','14:00','16:00'),I('sport','수영','01234','16:30','17:30'),I('rest','자유 시간','56','14:00','18:00'),I('rest','씻고 잘 준비','0123456','23:00','23:30')],subs:[['수학',9],['영어',7],['국어',6],['과학',5],['독서',4]],opt:{ws:540,we:1320,unit:90},goal:'방학에도 아침 8시에 일어나기',todo:'다음 학기 수학 1단원 예습\n책 두 권 읽기\n방학 숙제 끝내기'},
+blank:{items:[],subs:[],opt:{},goal:'',todo:''}};
+let uid=Date.now();const nid=()=>'i'+(uid++).toString(36);
+const load=(k,old)=>({name:old?.name||'',col:old?.col||COL.하늘,week:old?.week||monday(new Date()),goal:P[k].goal,todo:P[k].todo,good:'',fix:'',opt:{...base,...P[k].opt},
+ items:P[k].items.map(x=>({...x,d:[...x.d],id:nid()})),subs:P[k].subs.map(([n,g],i)=>({id:nid(),n,g:g*60,c:i}))});
+const KEY='study-planner-v1';let S,auto=[],hist=[],hits=[];
+let mine=null;/* 받은 계획표를 보는 동안 내 계획표를 담아 둔다. 이때는 저장하지 않는다 */
+const store=()=>{if(!mine)try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function commit(f){hist.push(JSON.stringify(S));if(hist.length>60)hist.shift();f();render();store()}
+
+/* 빈 시간에 공부 배치 */
+function plan(){const o=S.opt,win=d=>d<5?[o.ws,o.we]:[o.hs,o.he],left={},gaps=[],load=[],cap=[],has=[];
+ for(const q of S.subs)left[q.id]=q.g;for(const x of S.items)if(x.c=='study')left[x.sub]-=(x.e-x.s)*x.d.length;
+ /* 이미 놓인 공부는 자리를 지키고, 모자란 만큼만 새로 채운다 */
+ auto=(S.auto||[]).filter(x=>{const d=x.d[0],[a,b]=win(d);if(!(left[x.sub]>=x.e-x.s)||x.s<a||x.e>b||S.items.some(i=>i.d.includes(d)&&i.s<x.e&&i.e>x.s))return false;left[x.sub]-=x.e-x.s;return true});
+ const busy=[...S.items,...auto.map(x=>({...x,s:x.s-o.brk,e:x.e+o.brk}))];
+ for(let d=0;d<7;d++){let g=[win(d)];
+  for(const x of busy)if(x.d.includes(d))g=g.flatMap(([a,b])=>x.e<=a||x.s>=b?[[a,b]]:[[a,x.s],[x.e,b]].filter(q=>q[1]-q[0]>0));
+  gaps[d]=g.filter(q=>q[1]-q[0]>=30).sort((a,b)=>a[0]-b[0]);cap[d]=gaps[d].reduce((t,q)=>t+q[1]-q[0],0);load[d]=0;has[d]={};for(const x of all())if(x.c=='study'&&x.d.includes(d)){load[d]+=x.e-x.s;cap[d]+=x.e-x.s;has[d][x.sub]=(has[d][x.sub]||0)+1}}
+ const need=S.subs.map(s=>({s,g:s.g,n:left[s.id]}));
+ for(let k=0;k<600;k++){const q=need.filter(x=>x.n>=30).sort((a,b)=>b.n/b.g-a.n/a.g)[0];if(!q)break;
+  let best=-1,bs=1e9;for(let d=0;d<7;d++)if(gaps[d].length){const v=load[d]/cap[d]+(has[d][q.s.id]||0)*.5;if(v<bs)bs=v,best=d}
+  if(best<0)break;const g=gaps[best][0],len=Math.floor(Math.min(o.unit,q.n,g[1]-g[0])/30)*30;
+  auto.push({c:'study',sub:q.s.id,n:'',d:[best],s:g[0],e:g[0]+len,auto:1});q.n-=len;load[best]+=len;has[best][q.s.id]=(has[best][q.s.id]||0)+1;
+  g[0]+=len+o.brk;if(g[1]-g[0]<30)gaps[best].shift()}
+ S.auto=auto}
+const all=()=>[...S.items,...auto];
+/* 점심, 교내 자습처럼 학교 시간 안에 완전히 들어가는 일정은 겹침으로 보지 않는다 */
+const inner=(a,b)=>a.c=='school'&&!['school','academy'].includes(b.c)&&b.s>=a.s&&b.e<=a.e,nest=(a,b)=>inner(a,b)||inner(b,a);
+const stat=s=>{let p=0,d=0;for(const x of all())if(x.sub==s.id){const m=(x.e-x.s)*x.d.length;p+=m;if(x.done)d+=m}return{p,d}};
+
+/* A4 가로 한 장 그리기 (1123 x 794 단위) */
+const F='"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif',H='"Jua",'+F;
+const GY=112,GH=628;let todoMax=9,todoCut=0;let seen='',drag=null;
+function paint(x,k,out){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft='#666a73',ln='#dfe1e5',t=tone();
+ const T=(s,X,Y,z,w=400,c=ink,al='left',f=F)=>{x.font=w+' '+z+'px '+f;x.fillStyle=c;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,X,Y);seen+=s};
+ const R=(X,Y,W,h,r,c,st)=>{x.beginPath();x.roundRect(X,Y,Math.max(W,0),h,r);if(c){x.fillStyle=c;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=1;x.stroke()}};
+ const cut=(s,W,z,w)=>{x.font=w+' '+z+'px '+F;if(x.measureText(s).width<=W)return s;while(s&&x.measureText(s+'…').width>W)s=s.slice(0,-1);return s+'…'};
+ const wrap=(s,W,z,w,n)=>{x.font=w+' '+z+'px '+F;const o=[];while(s&&o.length<n){let i=s.length;if(o.length==n-1){o.push(cut(s,W,z,w));break}
+  while(i>1&&x.measureText(s.slice(0,i)).width>W)i--;if(i<s.length){const p=s.lastIndexOf(' ',i);if(p>0)i=p}o.push(s.slice(0,i));s=s.slice(i).trim()}return o};
+ x.fillStyle='#fff';x.fillRect(0,0,1123,794);x.fillStyle=t.bd;x.fillRect(0,0,1123,76);
+ let tx=28;x.font='400 30px '+H;if(S.name){T(S.name,tx,41,30,400,t.ac,'left',H);tx+=x.measureText(S.name).width}else{x.strokeStyle=t.ac;x.lineWidth=1.5;x.beginPath();x.moveTo(tx,46);x.lineTo(tx+120,46);x.stroke();tx+=124}
+ T('의 주간 공부 계획표',tx,41,30,400,ink,'left',H);
+ const w0=new Date(S.week+'T00:00'),dt=i=>{const d=new Date(w0);d.setDate(d.getDate()+i);return d.getMonth()+1+'.'+d.getDate()};
+ T(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6),29,64,13,600,t.ac);const gl=45+x.measureText(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6)).width;if(S.goal)T(cut(S.goal,600,13,400),gl,64,13);
+ /* 연필 */
+ x.save();x.translate(868,46);x.rotate(-.07);const pc0=t.mid,dk=mix(t.mid,t.ac,.45),lt=mix(t.mid,'#ffffff',.4);
+ x.fillStyle='#f2b8b5';x.beginPath();x.roundRect(196,-11,24,22,[0,8,8,0]);x.fill();x.fillStyle='#c9ced6';x.fillRect(180,-11,17,22);x.fillStyle='#aab0ba';x.fillRect(184,-11,2,22);x.fillRect(190,-11,2,22);
+ x.fillStyle=pc0;x.fillRect(34,-11,146,22);x.fillStyle=lt;x.fillRect(34,-11,146,7);x.fillStyle=dk;x.fillRect(34,5,146,6);
+ x.fillStyle='#f6dfc0';x.beginPath();x.moveTo(34,-11);x.lineTo(0,0);x.lineTo(34,11);x.quadraticCurveTo(29,8,34,5);x.quadraticCurveTo(28,0,34,-4);x.quadraticCurveTo(29,-8,34,-11);x.fill();
+ x.fillStyle=t.ac;x.beginPath();x.moveTo(11,-3.6);x.lineTo(0,0);x.lineTo(11,3.6);x.fill();x.restore();
+ const gx=66,gy=GY,cw=109,gh=GH,Y=m=>gy+(m-A)/(Z-A)*gh,gr=gx+cw*7;
+ for(let d=0;d<7;d++){if(d>4){x.fillStyle=t.wk;x.fillRect(gx+d*cw,gy,cw,gh)}
+  const c=d==6?'#c0453c':d==5?'#2f66ad':ink;T(D[d],gx+d*cw+cw/2-4,102,17,700,c,'right');T(dt(d),gx+d*cw+cw/2+2,102,12,400,soft)}
+ x.lineWidth=1;for(let m=A;m<=Z;m+=30){x.strokeStyle=m%60?'#f0f1f3':ln;x.beginPath();x.moveTo(gx,Y(m));x.lineTo(gr,Y(m));x.stroke();if(m%60==0)T(hm(m),gx-8,Y(m)+4,11.5,400,soft,'right')}
+ for(let d=0;d<8;d++){x.strokeStyle=ln;x.beginPath();x.moveTo(gx+d*cw,gy);x.lineTo(gx+d*cw,gy+gh);x.stroke()}
+ const face=(a,b,q,v,c)=>{x.strokeStyle=c;x.fillStyle='#fff';x.lineWidth=1.2;x.beginPath();x.arc(a,b,q,0,7);x.fill();x.stroke();x.fillStyle=c;x.beginPath();x.arc(a-q*.36,b-q*.25,q*.16,0,7);x.arc(a+q*.36,b-q*.25,q*.16,0,7);x.fill();x.beginPath();if(v==1)x.arc(a,b+q*.05,q*.5,.35,2.8);else if(v==2){x.moveTo(a-q*.4,b+q*.38);x.lineTo(a+q*.4,b+q*.38)}else x.arc(a,b+q*.78,q*.48,3.6,5.82);x.stroke()};
+ const tick=(a,b,on,c)=>{R(a,b,11,11,2,on?c:'#fff',c);if(on){x.strokeStyle='#fff';x.lineWidth=2.2;x.beginPath();x.moveTo(a+2.3,b+5.6);x.lineTo(a+4.8,b+8.2);x.lineTo(a+9,b+2.8);x.stroke()}};
+ const box=(it,d)=>{const s=it.c=='study',sb=s&&S.subs.find(q=>q.id==it.sub);if(s&&!sb)return;
+  const col=s?C[sb.c%C.length][0]:K[it.c][1],fg=s?C[sb.c%C.length][1]:'#3d4048';
+  {const X=gx+d*cw+2,y=Y(it.s)+1,h=Y(it.e)-Y(it.s)-2,W=cw-4;if(it.c!='school'&&S.items.some(q=>q.d.includes(d)&&inner(q,it)))R(X-1,y-2,W+2,h+4,7,'#fff');R(X,y,W,h,6,col);out?.push({x:X,y,w:W,h,it,d});
+   x.save();x.beginPath();x.rect(X,y,W,h);x.clip();const nm=s?sb.n:it.n||K[it.c][0],tw=W-14-(s?16:0)-(s&&it.r?15:0),tm=hm(it.s)+'–'+hm(it.e);
+   if(h<25){const z=Math.min(12.5,h);const a=cut(nm,tw,z,700);T(a,X+7,y+h/2+z*.36,z,700,fg);const aw=x.measureText(a).width;x.font='400 10px '+F;if(h>12&&aw+x.measureText(tm).width+5<=tw)T(tm,X+7+tw,y+h/2+3.6,10,400,fg,'right')}
+   else{const room=Math.floor((h-20)/14),L=wrap(nm,tw,13,700,Math.max(1,Math.min(2,Math.floor((h-16)/15))));let yy=y+(h<29?11.5:h<34?12.5:15);
+    for(const l of L){T(l,X+7,yy,13,700,fg);yy+=15}yy-=h<29?3.5:2;
+    const memo=s?[it.n,it.f].filter(Boolean).join(' / '):'';if(memo&&y+h-yy<16)T(cut(memo,W-14,10.5,400),X+7,yy,10.5,400,fg);else{T(tm,X+7,yy,10.5,400,fg);yy+=13;if(s&&memo){const n=Math.floor((y+h-yy+10)/13);if(n>0)for(const l of wrap(memo,W-14,11,400,n)){T(l,X+7,yy,11,400,fg);yy+=13}}}}
+   if(s){const bx=X+W-16,by=y+(h<25?h/2-5.5:5);if(it.r)face(bx-9,by+5.5,5.6,it.r,fg);tick(bx,by,it.done,fg)}
+   x.restore()}};
+ const gst=out&&drag?.on?drag:null;for(const it of all().sort((a,b)=>(b.c=='school')-(a.c=='school')))for(const d of it.d){if(gst&&(it===gst.it&&d==gst.d0||it===gst.swap?.it&&d==gst.d)){x.globalAlpha=.25;box(it,d);x.globalAlpha=1}else box(it,d)}
+ if(gst){const X=gx+gst.d*cw+2,y=Y(gst.s)+1,h=Y(gst.e)-Y(gst.s)-2,c=gst.bad?'#d3202c':t.ac,tg=hm(gst.s)+'–'+hm(gst.e);
+  if(gst.it){out=null;if(gst.swap)box({...gst.swap.it,s:gst.swap.s,e:gst.swap.e},gst.d0);box({...gst.it,s:gst.s,e:gst.e},gst.d)}else R(X,y,cw-4,h,4,t.bd);
+  x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();x.roundRect(X-1,y-1,cw-2,h+2,5);x.stroke();
+  const ty=y-23<gy?y+h+3:y-23;R(X,ty,cw-4,20,5,c);T(tg,X+cw/2-2,ty+14.5,13,700,'#fff','center')}
+ const dm=[0,0,0,0,0,0,0];for(const it of all())if(it.c=='study')for(const d of it.d)dm[d]+=it.e-it.s;const mx=Math.max(60,...dm);
+ T('자습',gx-8,759,12,700,ink,'right');dm.forEach((m,d)=>{const X=gx+d*cw+4;T(du(m),X+cw/2-4,759,13,700,ink,'center');R(X,766,cw-8,7,3.5,'#eceef1');if(m)R(X,766,(cw-8)*m/mx,7,3.5,t.mid)});
+ /* 오른쪽 게이지 */
+ const sx=853,sw=242;let y=102;const st=S.subs.map(s=>({s,...stat(s)})),G=st.reduce((t,q)=>t+q.s.g,0),DN=st.reduce((t,q)=>t+q.d,0),pc=G?Math.min(100,Math.round(DN/G*100)):0;
+ T('공부 게이지',sx,y,17,700);T(G?'완료 '+pc+'%':'',sx+sw,y,17,700,ink,'right');y+=10;
+ R(sx,y,sw,14,7,'#eceef1');if(pc)R(sx,y,Math.max(14,sw*pc/100),14,7,t.ac);y+=32;
+ T('목표 '+du(G)+' 중 '+du(DN)+' 완료',sx,y,12,400,soft);y+=25;
+ for(const q of st){const[c,k]=C[q.s.c%C.length];T(cut(q.s.n,110,13.5,700),sx,y,13.5,700,k);T(du(q.p)+' / 목표 '+du(q.s.g),sx+sw,y,11,400,soft,'right');y+=6;
+  let u=30;while(q.s.g/u>20)u*=2;const n=Math.max(1,Math.ceil(q.s.g/u)),W=Math.min(24,(sw+2)/n);
+  for(let i=0;i<n;i++){const X=sx+i*W;R(X+.5,y+.5,W-3,10,3,'#fff',c);for(const[v,z]of[[q.p,c],[q.d,k]]){const f=Math.max(0,Math.min(1,(v-i*u)/u));if(f)R(X+.5,y+.5,(W-3)*f,10,3,z)}}
+  y+=S.subs.length>6?26:31}
+ if(st.length){T('연한 칸은 계획, 진한 칸은 완료',sx,y-3,11,400,soft);y+=25}
+ T('일주일 시간 쓰임',sx,y+2,15,700);y+=20;
+ const sum={};for(const it of all())sum[it.c]=(sum[it.c]||0)+(it.e-it.s)*it.d.length;for(const q of S.items)if(q.c=='school')for(const z of all())if(inner(q,z))sum.school-=(z.e-z.s)*z.d.filter(d=>q.d.includes(d)).length;const cov=all();let fr=0;for(let d=0;d<7;d++)for(let m=A;m<Z;m+=10)if(!cov.some(q=>q.d.includes(d)&&q.s<=m&&q.e>m))fr+=10;
+ const rows=[...Object.keys(K).map(c=>[c=='study'?'자습':K[c][0],sum[c]||0,c=='study'?t.mid:K[c][1]]),['빈 시간',fr,'#fff']].filter(r=>r[1]);const rm=Math.max(1,...rows.map(r=>r[1]));
+ for(const[n,m,c]of rows){T(n,sx,y,11.5);R(sx+58,y-9.5,Math.max(2,(sw-136)*m/rm),11,2,c,c=='#fff'?'#aaa594':'#0002');T(du(m),sx+sw,y,11,400,soft,'right');y+=16}
+ y+=11;const FB=696,td=S.todo.split('\n').map(s=>s.trim()).filter(Boolean),line=(a,b)=>{x.strokeStyle=ln;x.lineWidth=1;x.beginPath();x.moveTo(a,b);x.lineTo(sx+sw,b);x.stroke()};
+ T('이번 주 할 일',sx,y,15,700);y+=20;todoMax=0;for(;y<FB-18;y+=21){const v=td[todoMax++];R(sx+.5,y-10.5,12,12,3,null,soft);if(v)T(cut(v,sw-20,12.5,400),sx+20,y,12.5);line(sx+20,y+5)}todoCut=td.length-todoMax;
+ T('돌아보기',sx,FB,15,700);y=FB+18;for(const[n,v]of[['잘한 점',S.good],['고칠 점',S.fix]]){T(n,sx,y,11.5,700,t.ac);const L=wrap(v,sw-48,11.5,400,2);for(let i=0;i<2;i++){if(L[i])T(L[i],sx+48,y+i*16,11.5);line(sx+48,y+4+i*16)}y+=36}
+}
+const cv=$('cv');let fonted='';
+function draw(){const k=Math.min(3,Math.max(1.5,cv.clientWidth/1123*(devicePixelRatio||1)));cv.width=1123*k;cv.height=794*k;hits=[];seen='';paint(cv.getContext('2d'),k,hits);fonts().then(n=>{if(n){hits=[];paint(cv.getContext('2d'),k,hits)}})}
+async function fonts(){const t=[...new Set(seen)].filter(c=>!fonted.includes(c)).join('');if(!t)return 0;fonted+=t;
+ try{await Promise.all(['400','600','700'].map(w=>document.fonts.load(w+' 13px "IBM Plex Sans KR"',t)).concat(document.fonts.load('400 31px "Jua"',S.name+'의 주간 공부 계획표')))}catch{}return 1}
+
+/* 입력판 */
+const FI={name:'f-name',goal:'f-goal',todo:'f-todo',good:'f-good',fix:'f-fix',week:'f-week'};
+const wipe=x=>{delete x.done;delete x.r;delete x.f};
+/* 피드백 -> 다음 주 목표 제안 */
+function advise(){return S.subs.map(s=>{const q=stat(s),b=S.items.filter(x=>x.sub==s.id&&x.r),hard=b.filter(x=>x.r==3).length,rt=q.p?q.d/q.p:0;let g=s.g,why;
+ if(!q.d&&!b.length)why='아직 기록이 없어 그대로 둡니다.';
+ else if(hard&&hard*2>=b.length)if(rt>=.6){g+=60;why='어려웠어요 '+hard+'번. 1시간 늘립니다.'}else why='어려웠고 다 하지도 못했어요. 시간은 그대로 두고 한 번에 할 양을 줄여 보세요.';
+ else if(rt<.6){g=Math.max(Math.min(60,g),g-60);why='계획의 '+Math.round(rt*100)+'%만 완료.'+(g<s.g?' 목표를 줄입니다.':' 목표는 그대로 둡니다.')}
+ else why='완료 '+Math.round(rt*100)+'%. 잘 맞는 계획이라 그대로 둡니다.';return{s,g,why}})}
+$('next').addEventListener('click',()=>{const a=advise();commit(()=>{for(const q of a)q.s.g=q.g;S.items.forEach(wipe);const d=new Date(S.week+'T00:00');d.setDate(d.getDate()+7);S.week=ymd(d);S.good=S.fix=''});say('다음 주 계획표를 만들었어요. 이번 주로 돌아가려면 되돌리기를 누르세요.')});
+function panel(){
+ $('sug').innerHTML=advise().map(q=>`<li><b>${esc(q.s.n)}</b> ${q.g==q.s.g?du(q.g):du(q.s.g)+' → '+du(q.g)}<small>${q.why}</small></li>`).join('');$('next').disabled=!S.subs.length}
+function render(){plan();skin();const foc=document.activeElement?.id;draw();panel();$('look').hidden=!mine;$('lookt').textContent=(S.name?S.name+'의':'받은')+' 계획표를 보는 중입니다. 여기서 고친 내용은 저장되지 않으니, 돌려주려면 공유에서 코드를 다시 복사하세요.';$('tcut').textContent=todoCut>0?'계획표에는 위에서 '+todoMax+'개까지만 보여요.':'';$('undo').disabled=!hist.length;
+ for(const k in FI)if($(FI[k]).value!==S[k])$(FI[k]).value=S[k];for(const k in base)$('o-'+k).value=S.opt[k];
+ const dn=d=>d.length==7?'매일':d.join()=='0,1,2,3,4'?'평일':d.join()=='5,6'?'주말':d.map(i=>D[i]).join('·');
+ $('items').innerHTML=S.items.filter(x=>x.c!='study').sort((a,b)=>a.s-b.s).map(x=>`<li><button id="b${x.id}" data-i="${x.id}"><i style="background:${K[x.c][1]}"></i><span>${esc(x.n||K[x.c][0])}<small>${dn(x.d)}</small></span><span>${hm(x.s)}–${hm(x.e)}</span></button></li>`).join('');
+ const miss=[];
+ $('subs').innerHTML=S.subs.map(s=>{const q=stat(s),[c,k]=C[s.c%C.length],w=v=>Math.min(100,v/s.g*100);if(s.g-q.p>=10)miss.push(s.n+' '+du(s.g-q.p));
+  return`<div class="sub" data-s="${s.id}"><button class="cc" id="c${s.id}" data-a="c" aria-label="${esc(s.n)} 색 바꾸기" style="--c:${c};--k:${k}"><i></i></button><input id="n${s.id}" value="${esc(s.n)}" maxlength="10" aria-label="과목 이름"><button id="m${s.id}" data-a="-30" aria-label="목표 30분 줄이기">−</button><b>${s.g/60}시간</b><button id="p${s.id}" data-a="30" aria-label="목표 30분 늘리기">+</button><button data-a="x" aria-label="${esc(s.n)} 삭제">✕</button><div class="bar"><i style="width:${w(q.p)}%;background:${c}"></i><i style="width:${w(q.d)}%;background:${k}"></i></div><small>계획 ${du(q.p)}, 완료 ${du(q.d)}</small></div>`}).join('');
+ $('addsub').disabled=S.subs.length>=8;$('undone').hidden=!S.items.some(x=>x.done||x.r||x.f);
+ $('warn').hidden=!miss.length;$('warn').textContent='넣을 자리가 모자라요: '+miss.join(', ')+'. 목표를 줄이거나 자동 배치 설정에서 공부 시간을 늘려 보세요.';
+ if(foc&&document.activeElement?.id!=foc)$(foc)?.focus()}
+function skin(){const t=tone(),e=document.documentElement.style;e.setProperty('--mid',t.mid);e.setProperty('--ac',t.ac);e.setProperty('--bd',t.bd);e.setProperty('--pg',t.pg);
+ for(const b of $('cols').querySelectorAll('button'))b.setAttribute('aria-pressed',b.dataset.c==t.mid);$('own').value=t.mid}
+$('cols').innerHTML=Object.entries(COL).map(([n,c])=>`<button data-c="${c}" aria-label="${n}" title="${n}" style="--c:${c}"><i></i></button>`).join('')+'<label title="직접 고르기"><input type="color" id="own" aria-label="색 직접 고르기"></label>';
+$('cols').addEventListener('click',e=>{const c=e.target.closest('button')?.dataset.c;if(c)commit(()=>S.col=c)});
+$('own').addEventListener('input',e=>{S.col=e.target.value;skin();draw()});let own0;$('own').addEventListener('click',()=>own0=JSON.stringify(S));$('own').addEventListener('change',()=>{hist.push(own0||JSON.stringify(S));render();store()});
+let lastF='';
+for(const k in FI){$(FI[k]).addEventListener(k=='week'?'change':'input',e=>{let v=e.target.value;if(k=='week'){if(!v)return render();v=monday(new Date(v+'T00:00'))}
+ if(lastF!=k||k=='week'){hist.push(JSON.stringify(S));lastF=k;$('undo').disabled=false}S[k]=v;if(k=='week')e.target.value=v;store();draw();$('tcut').textContent=todoCut>0?'계획표에는 위에서 '+todoMax+'개까지만 보여요.':''});$(FI[k]).addEventListener('blur',()=>lastF='')}
+const opts=(a,b)=>{let o='';for(let m=a;m<=b;m+=10)o+=`<option value="${m}">${hm(m)}`;return o};
+for(const i of['o-ws','o-we','o-hs','o-he'])$(i).innerHTML=opts(A,Z);$('d-s').innerHTML=opts(A,Z-10);$('d-e').innerHTML=opts(A+10,Z);
+for(const k in base)$('o-'+k).addEventListener('change',e=>commit(()=>{S.opt[k]=+e.target.value;S.auto=[]}));
+$('pre').addEventListener('click',e=>{const p=e.target.dataset.p;if(p)commit(()=>S=load(p,S))});
+$('undo').addEventListener('click',()=>{if(hist.length){S=JSON.parse(hist.pop());lastF='';render();store()}});
+$('again').addEventListener('click',()=>commit(()=>S.auto=[]));
+$('undone').addEventListener('click',()=>commit(()=>S.items.forEach(wipe)));
+$('addsub').addEventListener('click',()=>{const id=nid(),c=[0,1,2,3,4,5,6,7].find(i=>!S.subs.some(s=>s.c==i))??0;commit(()=>S.subs.push({id,n:'새 과목',g:120,c}));$('n'+id).focus();$('n'+id).select()});
+$('subs').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a,id=e.target.closest('.sub')?.dataset.s;if(!a)return;
+ commit(()=>{const s=S.subs.find(q=>q.id==id);if(a=='c'){const u=S.subs.map(q=>q.c%C.length);let n=s.c;do n=(n+1)%C.length;while(u.includes(n)&&n!=s.c%C.length);s.c=n;return}if(a=='x'){S.subs=S.subs.filter(q=>q!=s);S.items=S.items.filter(x=>x.sub!=id)}else s.g=Math.max(30,Math.min(2400,s.g+ +a))})});
+$('subs').addEventListener('change',e=>{const s=S.subs.find(q=>q.id==e.target.closest('.sub').dataset.s),v=e.target.value.trim()||s.n;commit(()=>s.n=v)});
+
+/* 일정 창 */
+const DEF={school:[[0,1,2,3,4],510,930],academy:[[0,2,4],990,1110],meal:[[0,1,2,3,4,5,6],1110,1160],sport:[[1,3],960,1020],rest:[[5],840,960]};
+$('adds').innerHTML=Object.keys(DEF).map(c=>`<button data-c="${c}">+ ${K[c][0]}</button>`).join('')+'<button data-c="lunch">+ 학교 점심</button>';
+$('adds').addEventListener('click',e=>{const c=e.target.dataset.c;if(c=='lunch')open({c:'meal',n:'점심',d:[0,1,2,3,4],s:750,e:800});else if(c)open({c,n:'',d:DEF[c][0],s:DEF[c][1],e:DEF[c][2]})});
+$('items').addEventListener('click',e=>{const b=e.target.closest('button');if(b)open(S.items.find(x=>x.id==b.dataset.i))});
+let cur,E;
+$('kinds').innerHTML=['study',...Object.keys(DEF)].map(c=>`<button data-c="${c}">${K[c][0]}</button>`).join('');
+$('days').innerHTML=[...D].map((n,i)=>`<button data-d="${i}">${n}</button>`).join('');
+function kind(){const s=E.c=='study';for(const b of $('kinds').children)b.setAttribute('aria-pressed',b.dataset.c==E.c);for(const b of $('days').children)b.setAttribute('aria-pressed',E.d.includes(+b.dataset.d));
+ $('lsub').hidden=$('ldone').hidden=$('lrate').hidden=!s;for(const b of $('rate').children)b.setAttribute('aria-pressed',b.dataset.r==E.r);$('lname').textContent=s?'공부할 내용 (선택)':'이름';$('d-name').placeholder=s?'예: 문제집 30~35쪽':K[E.c][0]}
+function open(it){cur=it;E={c:it.c,d:[...it.d],r:it.r};$('d-fb').value=it.f||'';const old=it.id||it.auto;$('dt').textContent=old?'일정 수정':'일정 추가';
+ $('d-sub').innerHTML=S.subs.map(s=>`<option value="${s.id}">${esc(s.n)}`).join('');if(it.sub)$('d-sub').value=it.sub;
+ $('d-name').value=it.n;$('d-s').value=it.s;$('d-e').value=it.e;$('dn').checked=!!it.done;$('err').textContent='';
+ $('del').hidden=!old;$('del').textContent=it.auto?'이 시간 비우기':'삭제';kind();$('dlg').showModal()}
+$('kinds').addEventListener('click',e=>{if(e.target.dataset.c){E.c=e.target.dataset.c;kind()}});
+$('days').addEventListener('click',e=>{const d=e.target.dataset.d;if(d){E.d=E.d.includes(+d)?E.d.filter(q=>q!=d):[...E.d,+d].sort();kind()}});
+$('rate').addEventListener('click',e=>{const v=+e.target.dataset.r;if(v){E.r=E.r==v?undefined:v;if(E.r)$('dn').checked=true;kind()}});
+$('d-s').addEventListener('change',()=>{if(+$('d-e').value<=+$('d-s').value)$('d-e').value=Math.min(Z,+$('d-s').value+60)});
+$('no').addEventListener('click',()=>$('dlg').close());
+$('ok').addEventListener('click',()=>{const s=+$('d-s').value,e=+$('d-e').value,st=E.c=='study',bad=m=>$('err').textContent=m;
+ if(!E.d.length)return bad('요일을 하나 이상 골라 주세요.');if(e<=s)return bad('끝나는 시간이 시작보다 늦어야 해요.');if(st&&!S.subs.length)return bad('먼저 공부 과목을 추가해 주세요.');
+ const hit=S.items.filter(x=>x.id!==cur.id||!cur.id).filter(x=>x.s<e&&x.e>s&&x.d.some(d=>E.d.includes(d))&&!nest(x,{c:E.c,s,e})),bl=hit.find(x=>st||x.c!='study');
+ if(bl){const nm=bl.n||(bl.c=='study'?S.subs.find(q=>q.id==bl.sub)?.n:K[bl.c][0]);return bad(bl.d.filter(d=>E.d.includes(d)).map(d=>D[d]).join('·')+'요일 '+hm(bl.s)+'–'+hm(bl.e)+' '+nm+'과(와) 겹쳐요.')}
+ const n=$('d-name').value.trim();commit(()=>{S.items=S.items.filter(x=>x.id!==cur.id&&!hit.includes(x));
+  if(st)for(const d of E.d)S.items.push({id:nid(),c:'study',sub:$('d-sub').value,n,d:[d],s,e,done:$('dn').checked||undefined,r:E.r,f:$('d-fb').value.trim()||undefined});else S.items.push({id:cur.id||nid(),c:E.c,n,d:E.d,s,e})});$('dlg').close()});
+$('del').addEventListener('click',()=>{commit(()=>{if(cur.auto)S.items.push({id:nid(),c:'rest',n:'자유 시간',d:cur.d,s:cur.s,e:cur.e});else S.items=S.items.filter(x=>x.id!=cur.id)});$('dlg').close()});
+/* 표에서 끌기: 가운데를 잡으면 이동, 아래쪽 끝을 잡으면 길이 조절, 빈칸은 새 일정 */
+const pos=ev=>{const r=cv.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*1123,y=(ev.clientY-r.top)/r.height*794;return{x,y,m:A+(y-GY)/GH*(Z-A),dd:Math.floor((x-66)/109),h:hits.findLast(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h)}};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),t10=v=>Math.round(v/10)*10,edge=(q,h)=>h&&q.y>h.y+h.h-Math.min(8,h.h/3);
+const clash=(d,a,b,skip,c)=>all().filter(x=>!nest(x,{c,s:a,e:b})&&!skip.some(k=>k.it===x&&k.d==d)&&x.d.includes(d)&&x.s<b&&x.e>a);
+let raf=0,hold=0,moved=false;const redraw=()=>{raf||=requestAnimationFrame(()=>{raf=0;draw()})};
+/* 놓을 수 있는지 판단. 다른 칸 위에 놓으면 종류와 상관없이 자리를 맞바꾼다(학교는 제외).
+   같은 요일이면 두 칸의 순서만 뒤집고, 다른 요일이면 서로의 시작 시각으로 간다. 자동 배치된 공부는 비켜난다 */
+function judge(){const g=drag;g.swap=null;g.bad=null;const it=g.it,me=it?[{it,d:g.d0}]:[],c=clash(g.d,g.s,g.e,me,it?.c);
+ if(g.mode=='move'&&c.length&&it.c!='school'){const n=it.e-it.s,same=g.d==g.d0,ov=o=>Math.min(o.e,g.e)-Math.max(o.s,g.s),
+   far=same?clash(g.d,Math.min(it.s,g.s),Math.max(it.e,g.e),me,it.c).filter(o=>!c.includes(o)):[],
+   cand=[...c.filter(o=>!o.auto||ov(o)*2>=Math.min(o.e-o.s,n)).sort((a,b)=>ov(b)-ov(a)),...(c.some(o=>!o.auto)?far:[])].filter(o=>o.c!='school'&&o!==it);
+  for(const strict of[1,0])for(const o of cand){const m=o.e-o.s,lo=Math.min(it.s,o.s),hi=Math.max(it.e,o.e),down=it.s<o.s,
+    a=same?(down?hi-n:lo):o.s,b=same?(down?lo:hi-m):it.s,sk=[...me,{it:o,d:g.d}];
+   if(a+n>Z||b+m>Z||clash(g.d,a,a+n,sk,it.c).concat(clash(g.d0,b,b+m,sk,o.c)).some(x=>strict||!x.auto))continue;
+   g.swap={it:o,s:b,e:b+m};g.s=a;g.e=a+n;return}}
+ g.bad=c.find(x=>!x.auto)||null}
+function track(q){const g=drag;if(g.mode=='new'){const a=t10(clamp(g.m0,A,Z)),b=t10(clamp(q.m,A,Z));g.s=Math.min(a,b);g.e=Math.max(a,b);if(g.e-g.s<10)g.e=Math.min(Z,g.s+10),g.s=g.e-Math.max(10,g.e-g.s)}
+ else if(g.mode=='size')g.e=clamp(t10(q.m),g.it.s+10,Z);
+ else{const n=g.it.e-g.it.s;g.d=clamp(q.dd,0,6);g.s=clamp(t10(g.it.s+q.m-g.m0),A,Z-n);g.e=g.s+n}
+ judge();redraw()}
+let sayT;const say=t=>{$('under').textContent=t;clearTimeout(sayT);sayT=setTimeout(()=>$('under').textContent=HINT,5000)},HINT=$('under').textContent;
+const label=x=>x.n&&x.c!='study'?x.n:x.c=='study'?S.subs.find(s=>s.id==x.sub)?.n:K[x.c][0];
+function put(x,from,d,s,e){if(x.c=='study'){if(x.auto){S.auto=S.auto.filter(q=>q!==x);S.items.push({id:nid(),c:'study',sub:x.sub,n:'',d:[d],s,e})}else Object.assign(x,{d:[d],s,e});return}
+ x.d=x.d.filter(q=>q!=from);if(!x.d.length)S.items=S.items.filter(q=>q!==x);
+ const same=S.items.find(q=>q.c==x.c&&q.n==x.n&&q.s==s&&q.e==e);if(same)same.d=[...new Set([...same.d,d])].sort();else S.items.push({id:x.d.length?nid():x.id,c:x.c,n:x.n,d:[d],s,e})}
+function drop(){const g=drag;drag=null;if(g.mode=='new'){draw();return open({c:S.subs.length?'study':'school',n:'',d:[g.d],s:g.s,e:g.e})}
+ const it=g.it;if(g.bad){draw();return say(D[g.d]+'요일 '+hm(g.bad.s)+'–'+hm(g.bad.e)+' '+label(g.bad)+' 시간과 겹쳐서 제자리로 돌렸어요.')}
+ if(g.d==g.d0&&g.s==it.s&&g.e==it.e)return draw();
+ commit(()=>{const o=g.swap;if(o)put(o.it,g.d,g.d0,o.s,o.e);put(it,g.d0,g.d,g.s,g.e)});
+ if(g.swap)say(label(it)+', '+label(g.swap.it)+' 자리를 바꿨어요.')}
+const begin=()=>{drag.on=true;moved=true;try{cv.setPointerCapture(drag.id)}catch{}cv.style.cursor=drag.mode=='move'?'grabbing':'ns-resize'};
+const quit=()=>{clearTimeout(hold);if(drag){drag=null;draw()}};
+cv.addEventListener('pointerdown',ev=>{moved=false;if(drag){quit();return}if(ev.button||!ev.isPrimary)return;const q=pos(ev),h=q.h;if(!h&&(q.dd<0||q.dd>6||q.m<A||q.m>=Z))return;
+ drag={id:ev.pointerId,it:h?.it,d0:h?h.d:q.dd,d:h?h.d:q.dd,s:h?h.it.s:0,e:h?h.it.e:0,m0:q.m,px:ev.clientX,py:ev.clientY,mode:!h?'new':edge(q,h)?'size':'move',touch:ev.pointerType=='touch'};
+ if(drag.touch)hold=setTimeout(()=>{if(!drag)return;begin();navigator.vibrate?.(15);track(q)},320)});
+cv.addEventListener('pointermove',ev=>{const q=pos(ev);if(!drag){cv.style.cursor=edge(q,q.h)?'ns-resize':q.h?'grab':'pointer';return}if(ev.pointerId!=drag.id)return;
+ if(!drag.on){if(Math.hypot(ev.clientX-drag.px,ev.clientY-drag.py)<6)return;if(drag.touch)return quit();begin()}track(q)});
+cv.addEventListener('pointerup',ev=>{clearTimeout(hold);cv.style.cursor='';if(drag?.on)drop();else drag=null});
+cv.addEventListener('pointercancel',quit);addEventListener('keydown',e=>{if(e.key=='Escape'&&drag)quit()});
+cv.addEventListener('touchmove',e=>{if(drag?.on)e.preventDefault()},{passive:false});cv.addEventListener('contextmenu',e=>{if(drag||moved)e.preventDefault()});
+cv.addEventListener('click',ev=>{if(moved){moved=false;return}const{x,y,h}=pos(ev);
+ if(h){if(h.it.c=='study'&&x>h.x+h.w-24&&y<h.y+24)return commit(()=>{if(h.it.auto)S.items.push({id:nid(),c:'study',sub:h.it.sub,n:'',d:h.it.d,s:h.it.s,e:h.it.e,done:true});else h.it.done=h.it.done?undefined:true});return open(h.it)}
+ const d=Math.floor((x-66)/109),m=A+Math.floor((y-GY)/GH*(Z-A)/30)*30;if(d>=0&&d<7&&m>=A&&m<Z)open({c:S.subs.length?'study':'school',n:'',d:[d],s:m,e:Math.min(Z,m+60)})});
+
+/* 공유 코드: 계획표를 짧은 배열로 줄이고 압축해 글자로 바꾼다 */
+const KS=Object.keys(K),OK=Object.keys(base);
+const pack=()=>{const ix=i=>S.subs.findIndex(q=>q.id==i),it=x=>[KS.indexOf(x.c),x.n||'',x.d.reduce((a,d)=>a|1<<d,0),x.s,x.e,x.c=='study'?ix(x.sub):-1,x.done?1:0,x.r||0,x.f||''];
+ return[1,S.name,S.col,S.week,S.goal,S.todo,S.good,S.fix,OK.map(k=>S.opt[k]),S.subs.map(q=>[q.n,q.g,q.c]),S.items.map(it),auto.map(it)]};
+function unpack(a){if(!Array.isArray(a)||a[0]!==1)throw 0;const t=(v,n)=>typeof v=='string'?v.slice(0,n):'',num=(v,lo,hi,st=1)=>{v=Math.round(Number(v)/st)*st;if(!Number.isFinite(v))throw 0;return Math.max(lo,Math.min(hi,v))};
+ const o={};OK.forEach((k,i)=>o[k]=i<4?num(a[8][i],A,Z,10):k=='unit'?num(a[8][i],30,120,30):num(a[8][i],0,30,10));
+ const subs=a[9].slice(0,8).map(q=>({id:nid(),n:t(q[0],10),g:num(q[1],30,2400,30),c:num(q[2],0,C.length-1)}));
+ const it=au=>q=>{const c=KS[q[0]],m=num(q[2],0,127),x={id:nid(),c,n:t(q[1],30),d:[0,1,2,3,4,5,6].filter(d=>m>>d&1),s:num(q[3],A,Z-10,10),e:num(q[4],A+10,Z,10)};if(!c||!x.d.length||x.e<=x.s)return[];
+  if(c=='study'){if(!subs[q[5]])return[];x.sub=subs[q[5]].id;if(q[6])x.done=true;if([1,2,3].includes(q[7]))x.r=q[7];if(q[8])x.f=t(q[8],50)}if(au){if(c!='study')return[];delete x.id;x.auto=1}return[x]};
+ const w=new Date(t(a[3],10)+'T00:00');return{...load('blank'),name:t(a[1],10),col:/^#[0-9a-f]{6}$/i.test(a[2])?a[2]:COL.하늘,week:isNaN(w)?monday(new Date()):monday(w),goal:t(a[4],40),todo:t(a[5],2000),good:t(a[6],50),fix:t(a[7],50),opt:o,subs,items:a[10].slice(0,400).flatMap(it(0)),auto:a[11].slice(0,400).flatMap(it(1))}}
+const pipe=async(b,T)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer());
+async function encode(){let b=new TextEncoder().encode(JSON.stringify(pack())),k='r';if(self.CompressionStream)try{b=await pipe(b,new CompressionStream('deflate'));k='z'}catch{}
+ let t='';for(const v of b)t+=String.fromCharCode(v);return'SP1.'+k+'.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+async function decode(txt){const m=/SP1\.([rz])\.([\w-]+)/.exec(txt.slice(txt.lastIndexOf('SP1.')).replace(/\s+/g,''));if(!m||m[2].length>2e5)throw 0;
+ let b=Uint8Array.from(atob(m[2].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));if(m[1]=='z')b=await pipe(b,new DecompressionStream('deflate'));return unpack(JSON.parse(new TextDecoder().decode(b)))}
+$('share').addEventListener('click',async()=>{$('sherr').textContent='';$('got').value='';$('copy').textContent='코드 복사';$('code').value='';$('sh').showModal();const c=await encode();$('code').value=(S.name?S.name+'의 ':'')+'주간 공부 계획표\n계획표 페이지의 공유·불러오기에 이 글을 그대로 붙여 넣으세요.\n'+c});
+$('copy').addEventListener('click',async()=>{const e=$('code');try{await navigator.clipboard.writeText(e.value);$('copy').textContent='복사했어요'}catch{e.focus();e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}$('copy').textContent=ok?'복사했어요':'위 글을 길게 눌러 복사하세요'}});
+$('shpng').addEventListener('click',()=>{$('sh').close();save('png',$('png'))});$('shno').addEventListener('click',()=>$('sh').close());
+$('openc').addEventListener('click',async()=>{let n;try{n=await decode($('got').value)}catch{$('sherr').textContent=$('got').value.trim()?'코드를 읽지 못했어요. 앞뒤가 잘리지 않게 받은 글 전체를 복사해 주세요.':'받은 글을 먼저 붙여 넣어 주세요.';return}
+ mine||=S;S=n;hist=[];lastF='';$('sh').close();render();scrollTo(0,0)});
+$('back').addEventListener('click',()=>{S=mine;mine=null;hist=[];render();store()});
+$('keep').addEventListener('click',()=>{hist=[JSON.stringify(mine)];mine=null;render();store();say('내 계획표로 저장했어요. 이전 계획표로 돌아가려면 되돌리기를 누르세요.')});
+
+/* 저장: 300dpi */
+let dl=null;const hosted=!!window.claude?.use;if(hosted)claude.use('downloads').then(d=>dl=d).catch(()=>{});
+async function sheet(){seen='';paint(document.createElement('canvas').getContext('2d'),1);await fonts();const c=document.createElement('canvas');c.width=3508;c.height=2480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,3508,2480);paint(x,3508/1123);return c}
+const blob=(c,t,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blob')),t,q));
+async function toPdf(c){const j=new Uint8Array(await(await blob(c,'image/jpeg',.94)).arrayBuffer()),en=new TextEncoder,parts=[],off=[];let n=0;const w=s=>{const b=typeof s=='string'?en.encode(s):s;parts.push(b);n+=b.length},ob=(i,s)=>{off[i]=n;w(i+' 0 obj\n'+s)};
+ const ct='q 841.89 0 0 595.28 0 0 cm /I Do Q';w('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
+ ob(3,'<</Type/Page/Parent 2 0 R/MediaBox[0 0 841.89 595.28]/Resources<</XObject<</I 5 0 R>>>>/Contents 4 0 R>>\nendobj\n');ob(4,`<</Length ${ct.length}>>\nstream\n${ct}\nendstream\nendobj\n`);
+ ob(5,`<</Type/XObject/Subtype/Image/Width ${c.width}/Height ${c.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${j.length}>>\nstream\n`);w(j);w('\nendstream\nendobj\n');
+ const xr=n;w('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
+let url;const show=(b,t,m)=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('pi').src=url;$('pt').textContent=t;$('pm').textContent=m;$('pic').showModal()};
+$('pc').addEventListener('click',()=>$('pic').close());
+async function save(ext,btn){const t=btn.textContent;btn.disabled=true;btn.textContent='만드는 중';try{const c=await sheet(),b=ext=='pdf'?await toPdf(c):await blob(c,'image/png'),fn='주간공부계획표'+(S.name?'_'+S.name.replace(/[^\p{L}\p{N}_-]/gu,''):'')+'.'+ext;
+  if(!hosted){const fl=new File([b],fn,{type:b.type});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[fl]}))try{await navigator.share({files:[fl]});return}catch(e){if(e.name=='AbortError')return}finally{btn.disabled=false;btn.textContent=t}
+   const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
+  else if(dl)try{await dl.save({filename:fn,data:b})}catch(e){if(!/declin|cancel|denied|abort/i.test((e?.code||'')+(e?.name||'')+(e?.message||'')))throw e}
+  else show(ext=='pdf'?await blob(c,'image/png'):b,'이미지로 저장하세요',(ext=='pdf'?'이 화면에서는 PDF를 바로 내려받을 수 없어요. ':'')+'그림을 길게 누르거나 마우스 오른쪽 버튼으로 눌러 저장하세요.')}
+ catch(e){$('warn').hidden=false;$('warn').textContent='저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}btn.disabled=false;btn.textContent=t}
+$('png').addEventListener('click',e=>save('png',e.currentTarget));$('pdf').addEventListener('click',e=>save('pdf',e.currentTarget));
+
+const start=d=>{let s=d?.S;mine=d?.mine||null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}S=s?.items?{...load('blank'),...s}:load('mid');render()};
+start();const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,mine}));hot?.ready?.(d=>{if(d?.S)start(d)});
+let lw=0;const ro=new ResizeObserver(()=>{if(cv.clientWidth!=lw){lw=cv.clientWidth;draw()}});ro.observe(cv);
+
+/* 앱 설치와 오프라인 */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
+let ask=null;const alone=matchMedia('(display-mode:standalone)').matches||navigator.standalone,isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||navigator.platform=='MacIntel'&&navigator.maxTouchPoints>1;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});addEventListener('appinstalled',()=>$('inst').hidden=true);
+if(isIOS&&!alone)$('inst').hidden=false;$('inst').addEventListener('click',async()=>{if(ask){ask.prompt();await ask.userChoice;ask=null;$('inst').hidden=true}else $('ios').showModal()});$('iosno').addEventListener('click',()=>$('ios').close());
+}</script></body></html>
