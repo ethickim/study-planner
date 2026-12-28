@@ -80,10 +80,11 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
 <div id="side">
 <section id="colbox"><h2>계획표 색</h2><div id="cols"></div></section>
 <section><h2>처음 시작하기</h2><p class="hint">지금 보이는 내용은 예시입니다. 가까운 틀을 골라 고치거나 빈 표에서 시작하세요.</p>
-<div class="row" style="margin-top:10px" id="pre"><button data-p="mid">중학생</button><button data-p="high">고등학생</button><button data-p="vac">방학</button><button data-p="blank">빈 표</button></div></section>
+<div class="row" style="margin-top:10px" id="pre"><button data-p="mid">중학생</button><button data-p="high">고등학생</button><button data-p="vac">방학</button><button data-p="blank">빈 표</button></div>
+<p class="hint" style="margin-top:14px">인쇄해서 손으로 쓰려면 빈 양식을 받으세요. 위에서 고른 색으로 나오고, 만들던 계획표는 그대로 있어요.</p><div class="row" style="margin-top:8px"><button id="bpdf">빈 양식 PDF</button><button id="bpng">빈 양식 이미지</button></div></section>
 <section><h2>이번 주</h2>
 <label style="margin-top:10px">주간 시작일<input id="f-week" type="date"></label>
-<label style="margin-top:10px">이번 주 다짐<input id="f-goal" maxlength="40" autocomplete="off"></label></section>
+<label style="margin-top:10px" for="f-goal">이번 주 다짐</label><p class="hint">처음에는 제작 안내가 적혀 있어요. 지우고 내 다짐을 써 보세요.</p><textarea id="f-goal" rows="5" maxlength="150" placeholder="예: 하루에 하나씩, 끝까지 해내기" style="margin-top:6px"></textarea><button id="gclr" style="margin-top:6px;width:100%">지우고 내 다짐 쓰기</button></section>
 <section><h2>정해진 시간</h2><p class="hint">학교, 학원, 식사, 운동 시간을 넣으세요. 식사와 자습은 학교 시간 안에도 넣을 수 있어요.</p>
 <div class="row" style="margin-top:10px" id="adds"></div><ul id="items"></ul></section>
 <section><h2>공부 과목과 주간 목표</h2><p class="hint">목표 시간만큼 빈 시간에 자동으로 나눠 넣어요. 색 동그라미를 누르면 과목 색이 바뀝니다.</p>
@@ -100,6 +101,7 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
 <ul id="sug"></ul><button id="next" class="go" style="width:100%;margin-top:10px">피드백 반영해 다음 주 만들기</button>
 <label style="margin-top:14px">잘한 점<input id="f-good" maxlength="50" autocomplete="off"></label><label style="margin-top:10px">고칠 점<input id="f-fix" maxlength="50" autocomplete="off"></label></section>
 </div></main>
+<footer style="max-width:1500px;margin:auto;padding:4px max(16px,2vw) 28px;text-align:center;font-size:14px">The극적인 윤리, 통합사회 김상권 선생님이 클로드(Claude)를 활용해서 만든 공부 계획표입니다. 학습·수업용으로 자유롭게 인쇄하고 나눠 쓸 수 있습니다. 상업적 이용은 삼가 주세요.</footer>
 <style>
 dialog{border:0;border-radius:16px;padding:20px;width:min(460px,calc(100vw - 24px));max-height:92vh;background:var(--card);color:var(--ink);overflow:auto}
 dialog::backdrop{background:#0009}
@@ -148,12 +150,12 @@ const monday=d=>{d.setDate(d.getDate()-(d.getDay()+6)%7);return ymd(d)};
 const I=(c,n,d,a,b)=>({c,n,d:[...d].map(Number),s:toM(a),e:toM(b)}),toM=t=>{const[h,m=0]=String(t).split(':');return h*60+ +m};
 const base={ws:960,we:1380,hs:540,he:1320,unit:60,brk:10};
 const P={
-mid:{items:[I('meal','아침','01234','7:30','8:00'),I('school','학교','01234','8:30','15:30'),I('sport','태권도','13','16:00','17:00'),I('academy','수학 학원','024','16:30','18:20'),I('academy','영어 학원','13','17:10','18:30'),I('meal','저녁','0123456','18:40','19:20'),I('meal','아침','56','8:20','9:00'),I('meal','점심','0123456','12:30','13:20'),I('sport','축구','5','10:00','11:30'),I('rest','가족 시간','6','14:00','17:00'),I('rest','씻고 잘 준비','0123456','23:00','23:30')],subs:[['수학',5],['영어',4],['국어',3],['과학',3],['사회',2]],opt:{},goal:'하루에 하나씩, 끝까지 해내기',todo:'수학 문제집 3단원 풀기\n영어 단어 100개 외우기\n과학 수행평가 자료 찾기'},
-high:{items:[I('meal','아침','01234','7:00','7:30'),I('school','학교','01234','8:00','16:30'),I('meal','저녁','0123456','18:00','18:50'),I('academy','수학 학원','02','19:00','21:30'),I('academy','영어 학원','13','19:00','21:00'),I('academy','국어 학원','5','14:00','16:30'),I('sport','헬스','4','17:00','17:50'),I('sport','농구','6','16:00','17:30'),I('meal','아침','56','8:20','9:00'),I('meal','점심','0123456','12:30','13:20')],subs:[['수학',8],['국어',5],['영어',5],['과학탐구',4],['사회탐구',3]],opt:{ws:1010,we:1430,he:1400,unit:90},goal:'계획한 만큼은 꼭 채우기',todo:'모의고사 오답 정리\n수학 기출 2회분\n영어 지문 10개'},
-vac:{items:[I('meal','아침','0123456','8:00','8:40'),I('meal','점심','0123456','12:30','13:20'),I('meal','저녁','0123456','18:30','19:20'),I('academy','수학 학원','024','14:00','16:00'),I('academy','영어 학원','13','14:00','16:00'),I('sport','수영','01234','16:30','17:30'),I('rest','자유 시간','56','14:00','18:00'),I('rest','씻고 잘 준비','0123456','23:00','23:30')],subs:[['수학',9],['영어',7],['국어',6],['과학',5],['독서',4]],opt:{ws:540,we:1320,unit:90},goal:'방학에도 아침 8시에 일어나기',todo:'다음 학기 수학 1단원 예습\n책 두 권 읽기\n방학 숙제 끝내기'},
-blank:{items:[],subs:[],opt:{},goal:'',todo:''}};
+mid:{items:[I('meal','아침','01234','7:30','8:00'),I('school','학교','01234','8:30','15:30'),I('sport','태권도','13','16:00','17:00'),I('academy','수학 학원','024','16:30','18:20'),I('academy','영어 학원','13','17:10','18:30'),I('meal','저녁','0123456','18:40','19:20'),I('meal','아침','56','8:20','9:00'),I('meal','점심','0123456','12:30','13:20'),I('sport','축구','5','10:00','11:30'),I('rest','가족 시간','6','14:00','17:00'),I('rest','씻고 잘 준비','0123456','23:00','23:30')],subs:[['수학',5],['영어',4],['국어',3],['과학',3],['사회',2]],opt:{},todo:'수학 문제집 3단원 풀기\n영어 단어 100개 외우기\n과학 수행평가 자료 찾기'},
+high:{items:[I('meal','아침','01234','7:00','7:30'),I('school','학교','01234','8:00','16:30'),I('meal','저녁','0123456','18:00','18:50'),I('academy','수학 학원','02','19:00','21:30'),I('academy','영어 학원','13','19:00','21:00'),I('academy','국어 학원','5','14:00','16:30'),I('sport','헬스','4','17:00','17:50'),I('sport','농구','6','16:00','17:30'),I('meal','아침','56','8:20','9:00'),I('meal','점심','0123456','12:30','13:20')],subs:[['수학',8],['국어',5],['영어',5],['과학탐구',4],['사회탐구',3]],opt:{ws:1010,we:1430,he:1400,unit:90},todo:'모의고사 오답 정리\n수학 기출 2회분\n영어 지문 10개'},
+vac:{items:[I('meal','아침','0123456','8:00','8:40'),I('meal','점심','0123456','12:30','13:20'),I('meal','저녁','0123456','18:30','19:20'),I('academy','수학 학원','024','14:00','16:00'),I('academy','영어 학원','13','14:00','16:00'),I('sport','수영','01234','16:30','17:30'),I('rest','자유 시간','56','14:00','18:00'),I('rest','씻고 잘 준비','0123456','23:00','23:30')],subs:[['수학',9],['영어',7],['국어',6],['과학',5],['독서',4]],opt:{ws:540,we:1320,unit:90},todo:'다음 학기 수학 1단원 예습\n책 두 권 읽기\n방학 숙제 끝내기'},
+blank:{items:[],subs:[],opt:{},todo:''}};
 let uid=Date.now();const nid=()=>'i'+(uid++).toString(36);
-const load=(k,old)=>({name:old?.name||'',col:old?.col||COL.하늘,week:old?.week||monday(new Date()),goal:P[k].goal,todo:P[k].todo,good:'',fix:'',opt:{...base,...P[k].opt},
+const load=(k,old)=>({name:old?.name||'',col:old?.col||COL.하늘,week:old?.week||monday(new Date()),goal:old?old.goal:CREDIT,todo:P[k].todo,good:'',fix:'',opt:{...base,...P[k].opt},
  items:P[k].items.map(x=>({...x,d:[...x.d],id:nid()})),subs:P[k].subs.map(([n,g],i)=>({id:nid(),n,g:g*60,c:i}))});
 const KEY='study-planner-v1';let S,auto=[],hist=[],hits=[];
 let mine=null;/* 받은 계획표를 보는 동안 내 계획표를 담아 둔다. 이때는 저장하지 않는다 */
@@ -183,8 +185,9 @@ const stat=s=>{let p=0,d=0;for(const x of all())if(x.sub==s.id){const m=(x.e-x.s
 
 /* A4 가로 한 장 그리기 (1123 x 794 단위) */
 const F='"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic","Noto Sans CJK KR",sans-serif',H='"Jua",'+F;
-const GY=112,GH=628;let todoMax=9,todoCut=0;let seen='',drag=null;
-function paint(x,k,out){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft='#666a73',ln='#dfe1e5',t=tone();
+const GY=112,GH=620;
+const CREDIT='The극적인 윤리, 통합사회 김상권 선생님이 클로드(Claude)를 활용해서 만든 공부 계획표입니다. 학습·수업용으로 자유롭게 인쇄하고 나눠 쓸 수 있습니다. 상업적 이용은 삼가 주세요.';let todoMax=9,todoCut=0;let seen='',drag=null;
+function paint(x,k,out,bl){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft='#666a73',ln='#dfe1e5',t=tone();
  const T=(s,X,Y,z,w=400,c=ink,al='left',f=F)=>{x.font=w+' '+z+'px '+f;x.fillStyle=c;x.textAlign=al;x.textBaseline='alphabetic';x.fillText(s,X,Y);seen+=s};
  const R=(X,Y,W,h,r,c,st)=>{x.beginPath();x.roundRect(X,Y,Math.max(W,0),h,r);if(c){x.fillStyle=c;x.fill()}if(st){x.strokeStyle=st;x.lineWidth=1;x.stroke()}};
  const cut=(s,W,z,w)=>{x.font=w+' '+z+'px '+F;if(x.measureText(s).width<=W)return s;while(s&&x.measureText(s+'…').width>W)s=s.slice(0,-1);return s+'…'};
@@ -194,7 +197,7 @@ function paint(x,k,out){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft='#6
  let tx=28;x.font='400 30px '+H;if(S.name){T(S.name,tx,41,30,400,t.ac,'left',H);tx+=x.measureText(S.name).width}else{x.strokeStyle=t.ac;x.lineWidth=1.5;x.beginPath();x.moveTo(tx,46);x.lineTo(tx+120,46);x.stroke();tx+=124}
  T('의 주간 공부 계획표',tx,41,30,400,ink,'left',H);
  const w0=new Date(S.week+'T00:00'),dt=i=>{const d=new Date(w0);d.setDate(d.getDate()+i);return d.getMonth()+1+'.'+d.getDate()};
- T(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6),29,64,13,600,t.ac);const gl=45+x.measureText(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6)).width;if(S.goal)T(cut(S.goal,600,13,400),gl,64,13);
+ if(bl){for(const[q,w]of[['년',74],['월',118],['일',162],['~',180],['월',224],['일',268]])T(q,w,65,13,600,t.ac);T('다짐',330,64,13,600,t.ac);x.strokeStyle=t.ac;x.lineWidth=1;x.beginPath();x.moveTo(362,67);x.lineTo(820,67);x.stroke()}else{T(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6),29,64,13,600,t.ac);const gl=45+x.measureText(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6)).width;const gt=S.goal.replace(/\s+/g,' ').trim(),gw=848-gl;x.font='400 13px '+F;if(gt)if(x.measureText(gt).width<=gw)T(gt,gl,64,13);else wrap(gt,gw,11,400,2).forEach((q,i)=>T(q,gl,57+i*14,11))}
  /* 연필 */
  x.save();x.translate(868,46);x.rotate(-.07);const pc0=t.mid,dk=mix(t.mid,t.ac,.45),lt=mix(t.mid,'#ffffff',.4);
  x.fillStyle='#f2b8b5';x.beginPath();x.roundRect(196,-11,24,22,[0,8,8,0]);x.fill();x.fillStyle='#c9ced6';x.fillRect(180,-11,17,22);x.fillStyle='#aab0ba';x.fillRect(184,-11,2,22);x.fillRect(190,-11,2,22);
@@ -203,8 +206,8 @@ function paint(x,k,out){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft='#6
  x.fillStyle=t.ac;x.beginPath();x.moveTo(11,-3.6);x.lineTo(0,0);x.lineTo(11,3.6);x.fill();x.restore();
  const gx=66,gy=GY,cw=109,gh=GH,Y=m=>gy+(m-A)/(Z-A)*gh,gr=gx+cw*7;
  for(let d=0;d<7;d++){if(d>4){x.fillStyle=t.wk;x.fillRect(gx+d*cw,gy,cw,gh)}
-  const c=d==6?'#c0453c':d==5?'#2f66ad':ink;T(D[d],gx+d*cw+cw/2-4,102,17,700,c,'right');T(dt(d),gx+d*cw+cw/2+2,102,12,400,soft)}
- x.lineWidth=1;for(let m=A;m<=Z;m+=30){x.strokeStyle=m%60?'#f0f1f3':ln;x.beginPath();x.moveTo(gx,Y(m));x.lineTo(gr,Y(m));x.stroke();if(m%60==0)T(hm(m),gx-8,Y(m)+4,11.5,400,soft,'right')}
+  const c=d==6?'#c0453c':d==5?'#2f66ad':ink;T(D[d],gx+d*cw+cw/2-4,102,17,700,c,'right');T(bl?'    /':dt(d),gx+d*cw+cw/2+2,102,12,400,soft)}
+ x.lineWidth=1;for(let m=A;m<=Z;m+=30){x.strokeStyle=m%60?(bl?'#e6e8ec':'#f0f1f3'):bl?'#c9cdd4':ln;x.beginPath();x.moveTo(gx,Y(m));x.lineTo(gr,Y(m));x.stroke();if(m%60==0)T(hm(m),gx-8,Y(m)+4,11.5,400,soft,'right')}
  for(let d=0;d<8;d++){x.strokeStyle=ln;x.beginPath();x.moveTo(gx+d*cw,gy);x.lineTo(gx+d*cw,gy+gh);x.stroke()}
  const face=(a,b,q,v,c)=>{x.strokeStyle=c;x.fillStyle='#fff';x.lineWidth=1.2;x.beginPath();x.arc(a,b,q,0,7);x.fill();x.stroke();x.fillStyle=c;x.beginPath();x.arc(a-q*.36,b-q*.25,q*.16,0,7);x.arc(a+q*.36,b-q*.25,q*.16,0,7);x.fill();x.beginPath();if(v==1)x.arc(a,b+q*.05,q*.5,.35,2.8);else if(v==2){x.moveTo(a-q*.4,b+q*.38);x.lineTo(a+q*.4,b+q*.38)}else x.arc(a,b+q*.78,q*.48,3.6,5.82);x.stroke()};
  const tick=(a,b,on,c)=>{R(a,b,11,11,2,on?c:'#fff',c);if(on){x.strokeStyle='#fff';x.lineWidth=2.2;x.beginPath();x.moveTo(a+2.3,b+5.6);x.lineTo(a+4.8,b+8.2);x.lineTo(a+9,b+2.8);x.stroke()}};
@@ -224,9 +227,15 @@ function paint(x,k,out){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft='#6
   x.strokeStyle=c;x.lineWidth=2.5;x.beginPath();x.roundRect(X-1,y-1,cw-2,h+2,5);x.stroke();
   const ty=y-23<gy?y+h+3:y-23;R(X,ty,cw-4,20,5,c);T(tg,X+cw/2-2,ty+14.5,13,700,'#fff','center')}
  const dm=[0,0,0,0,0,0,0];for(const it of all())if(it.c=='study')for(const d of it.d)dm[d]+=it.e-it.s;const mx=Math.max(60,...dm);
- T('자습',gx-8,759,12,700,ink,'right');dm.forEach((m,d)=>{const X=gx+d*cw+4;T(du(m),X+cw/2-4,759,13,700,ink,'center');R(X,766,cw-8,7,3.5,'#eceef1');if(m)R(X,766,(cw-8)*m/mx,7,3.5,t.mid)});
+ T('자습',gx-8,751,12,700,ink,'right');dm.forEach((m,d)=>{const X=gx+d*cw+4;if(bl){T('시간          분',X+cw-14,751,12,400,soft,'right');x.strokeStyle='#b9bdc6';x.lineWidth=1;x.beginPath();x.moveTo(X,758);x.lineTo(X+cw-10,758);x.stroke();return}T(du(m),X+cw/2-4,751,13,700,ink,'center');R(X,758,cw-8,7,3.5,'#eceef1');if(m)R(X,758,(cw-8)*m/mx,7,3.5,t.mid)});
+ if(bl)T(CREDIT,1095,782,10.5,400,soft,'right');
  /* 오른쪽 게이지 */
- const sx=853,sw=242;let y=102;const st=S.subs.map(s=>({s,...stat(s)})),G=st.reduce((t,q)=>t+q.s.g,0),DN=st.reduce((t,q)=>t+q.d,0),pc=G?Math.min(100,Math.round(DN/G*100)):0;
+ const sx=853,sw=242;let y=102;const FB=688;
+ if(bl){T('공부 게이지',sx,y,17,700);T('30분 공부하면 한 칸씩 칠하기',sx+sw,y,11,400,soft,'right');y+=30;
+  for(let i=0;i<8;i++){const[c,k]=C[i];x.strokeStyle='#b9bdc6';x.lineWidth=1;for(const[a,b]of[[0,112],[166,212]]){x.beginPath();x.moveTo(sx+a,y+3);x.lineTo(sx+b,y+3);x.stroke()}
+   T('목표',sx+138,y,11.5,400,soft);T('시간',sx+sw,y,11.5,400,soft,'right');y+=10;for(let j=0;j<14;j++)R(sx+j*17.4+.5,y+.5,14.4,12,3,mix(c,'#ffffff',.82),c);y+=36}
+  y+=2}else{
+const st=S.subs.map(s=>({s,...stat(s)})),G=st.reduce((t,q)=>t+q.s.g,0),DN=st.reduce((t,q)=>t+q.d,0),pc=G?Math.min(100,Math.round(DN/G*100)):0;
  T('공부 게이지',sx,y,17,700);T(G?'완료 '+pc+'%':'',sx+sw,y,17,700,ink,'right');y+=10;
  R(sx,y,sw,14,7,'#eceef1');if(pc)R(sx,y,Math.max(14,sw*pc/100),14,7,t.ac);y+=32;
  T('목표 '+du(G)+' 중 '+du(DN)+' 완료',sx,y,12,400,soft);y+=25;
@@ -239,8 +248,8 @@ function paint(x,k,out){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft='#6
  const sum={};for(const it of all())sum[it.c]=(sum[it.c]||0)+(it.e-it.s)*it.d.length;for(const q of S.items)if(q.c=='school')for(const z of all())if(inner(q,z))sum.school-=(z.e-z.s)*z.d.filter(d=>q.d.includes(d)).length;const cov=all();let fr=0;for(let d=0;d<7;d++)for(let m=A;m<Z;m+=10)if(!cov.some(q=>q.d.includes(d)&&q.s<=m&&q.e>m))fr+=10;
  const rows=[...Object.keys(K).map(c=>[c=='study'?'자습':K[c][0],sum[c]||0,c=='study'?t.mid:K[c][1]]),['빈 시간',fr,'#fff']].filter(r=>r[1]);const rm=Math.max(1,...rows.map(r=>r[1]));
  for(const[n,m,c]of rows){T(n,sx,y,11.5);R(sx+58,y-9.5,Math.max(2,(sw-136)*m/rm),11,2,c,c=='#fff'?'#aaa594':'#0002');T(du(m),sx+sw,y,11,400,soft,'right');y+=16}
- y+=11;const FB=696,td=S.todo.split('\n').map(s=>s.trim()).filter(Boolean),line=(a,b)=>{x.strokeStyle=ln;x.lineWidth=1;x.beginPath();x.moveTo(a,b);x.lineTo(sx+sw,b);x.stroke()};
- T('이번 주 할 일',sx,y,15,700);y+=20;todoMax=0;for(;y<FB-18;y+=21){const v=td[todoMax++];R(sx+.5,y-10.5,12,12,3,null,soft);if(v)T(cut(v,sw-20,12.5,400),sx+20,y,12.5);line(sx+20,y+5)}todoCut=td.length-todoMax;
+ y+=11}const td=S.todo.split('\n').map(s=>s.trim()).filter(Boolean),line=(a,b)=>{x.strokeStyle=ln;x.lineWidth=1;x.beginPath();x.moveTo(a,b);x.lineTo(sx+sw,b);x.stroke()};
+ T('이번 주 할 일',sx,y,15,700);y+=20;todoMax=0;for(;y<FB-25;y+=21){const v=td[todoMax++];R(sx+.5,y-10.5,12,12,3,null,soft);if(v)T(cut(v,sw-20,12.5,400),sx+20,y,12.5);line(sx+20,y+5)}todoCut=td.length-todoMax;
  T('돌아보기',sx,FB,15,700);y=FB+18;for(const[n,v]of[['잘한 점',S.good],['고칠 점',S.fix]]){T(n,sx,y,11.5,700,t.ac);const L=wrap(v,sw-48,11.5,400,2);for(let i=0;i<2;i++){if(L[i])T(L[i],sx+48,y+i*16,11.5);line(sx+48,y+4+i*16)}y+=36}
 }
 const cv=$('cv');let fonted='';
@@ -257,6 +266,7 @@ function advise(){return S.subs.map(s=>{const q=stat(s),b=S.items.filter(x=>x.su
  else if(hard&&hard*2>=b.length)if(rt>=.6){g+=60;why='어려웠어요 '+hard+'번. 1시간 늘립니다.'}else why='어려웠고 다 하지도 못했어요. 시간은 그대로 두고 한 번에 할 양을 줄여 보세요.';
  else if(rt<.6){g=Math.max(Math.min(60,g),g-60);why='계획의 '+Math.round(rt*100)+'%만 완료.'+(g<s.g?' 목표를 줄입니다.':' 목표는 그대로 둡니다.')}
  else why='완료 '+Math.round(rt*100)+'%. 잘 맞는 계획이라 그대로 둡니다.';return{s,g,why}})}
+$('gclr').addEventListener('click',()=>{commit(()=>S.goal='');$('f-goal').focus()});
 $('next').addEventListener('click',()=>{const a=advise();commit(()=>{for(const q of a)q.s.g=q.g;S.items.forEach(wipe);const d=new Date(S.week+'T00:00');d.setDate(d.getDate()+7);S.week=ymd(d);S.good=S.fix=''});say('다음 주 계획표를 만들었어요. 이번 주로 돌아가려면 되돌리기를 누르세요.')});
 function panel(){
  $('sug').innerHTML=advise().map(q=>`<li><b>${esc(q.s.n)}</b> ${q.g==q.s.g?du(q.g):du(q.s.g)+' → '+du(q.g)}<small>${q.why}</small></li>`).join('');$('next').disabled=!S.subs.length}
@@ -267,7 +277,7 @@ function render(){plan();skin();const foc=document.activeElement?.id;draw();pane
  const miss=[];
  $('subs').innerHTML=S.subs.map(s=>{const q=stat(s),[c,k]=C[s.c%C.length],w=v=>Math.min(100,v/s.g*100);if(s.g-q.p>=10)miss.push(s.n+' '+du(s.g-q.p));
   return`<div class="sub" data-s="${s.id}"><button class="cc" id="c${s.id}" data-a="c" aria-label="${esc(s.n)} 색 바꾸기" style="--c:${c};--k:${k}"><i></i></button><input id="n${s.id}" value="${esc(s.n)}" maxlength="10" aria-label="과목 이름"><button id="m${s.id}" data-a="-30" aria-label="목표 30분 줄이기">−</button><b>${s.g/60}시간</b><button id="p${s.id}" data-a="30" aria-label="목표 30분 늘리기">+</button><button data-a="x" aria-label="${esc(s.n)} 삭제">✕</button><div class="bar"><i style="width:${w(q.p)}%;background:${c}"></i><i style="width:${w(q.d)}%;background:${k}"></i></div><small>계획 ${du(q.p)}, 완료 ${du(q.d)}</small></div>`}).join('');
- $('addsub').disabled=S.subs.length>=8;$('undone').hidden=!S.items.some(x=>x.done||x.r||x.f);
+ $('addsub').disabled=S.subs.length>=8;$('gclr').hidden=S.goal!==CREDIT;$('undone').hidden=!S.items.some(x=>x.done||x.r||x.f);
  $('warn').hidden=!miss.length;$('warn').textContent='넣을 자리가 모자라요: '+miss.join(', ')+'. 목표를 줄이거나 자동 배치 설정에서 공부 시간을 늘려 보세요.';
  if(foc&&document.activeElement?.id!=foc)$(foc)?.focus()}
 function skin(){const t=tone(),e=document.documentElement.style;e.setProperty('--mid',t.mid);e.setProperty('--ac',t.ac);e.setProperty('--bd',t.bd);e.setProperty('--pg',t.pg);
@@ -277,7 +287,7 @@ $('cols').addEventListener('click',e=>{const c=e.target.closest('button')?.datas
 $('own').addEventListener('input',e=>{S.col=e.target.value;skin();draw()});let own0;$('own').addEventListener('click',()=>own0=JSON.stringify(S));$('own').addEventListener('change',()=>{hist.push(own0||JSON.stringify(S));render();store()});
 let lastF='';
 for(const k in FI){$(FI[k]).addEventListener(k=='week'?'change':'input',e=>{let v=e.target.value;if(k=='week'){if(!v)return render();v=monday(new Date(v+'T00:00'))}
- if(lastF!=k||k=='week'){hist.push(JSON.stringify(S));lastF=k;$('undo').disabled=false}S[k]=v;if(k=='week')e.target.value=v;store();draw();$('tcut').textContent=todoCut>0?'계획표에는 위에서 '+todoMax+'개까지만 보여요.':''});$(FI[k]).addEventListener('blur',()=>lastF='')}
+ if(lastF!=k||k=='week'){hist.push(JSON.stringify(S));lastF=k;$('undo').disabled=false}S[k]=v;if(k=='week')e.target.value=v;store();draw();$('gclr').hidden=S.goal!==CREDIT;$('tcut').textContent=todoCut>0?'계획표에는 위에서 '+todoMax+'개까지만 보여요.':''});$(FI[k]).addEventListener('blur',()=>lastF='')}
 const opts=(a,b)=>{let o='';for(let m=a;m<=b;m+=10)o+=`<option value="${m}">${hm(m)}`;return o};
 for(const i of['o-ws','o-we','o-hs','o-he'])$(i).innerHTML=opts(A,Z);$('d-s').innerHTML=opts(A,Z-10);$('d-e').innerHTML=opts(A+10,Z);
 for(const k in base)$('o-'+k).addEventListener('change',e=>commit(()=>{S.opt[k]=+e.target.value;S.auto=[]}));
@@ -369,7 +379,7 @@ function unpack(a){if(!Array.isArray(a)||a[0]!==1)throw 0;const t=(v,n)=>typeof 
  const subs=a[9].slice(0,8).map(q=>({id:nid(),n:t(q[0],10),g:num(q[1],30,2400,30),c:num(q[2],0,C.length-1)}));
  const it=au=>q=>{const c=KS[q[0]],m=num(q[2],0,127),x={id:nid(),c,n:t(q[1],30),d:[0,1,2,3,4,5,6].filter(d=>m>>d&1),s:num(q[3],A,Z-10,10),e:num(q[4],A+10,Z,10)};if(!c||!x.d.length||x.e<=x.s)return[];
   if(c=='study'){if(!subs[q[5]])return[];x.sub=subs[q[5]].id;if(q[6])x.done=true;if([1,2,3].includes(q[7]))x.r=q[7];if(q[8])x.f=t(q[8],50)}if(au){if(c!='study')return[];delete x.id;x.auto=1}return[x]};
- const w=new Date(t(a[3],10)+'T00:00');return{...load('blank'),name:t(a[1],10),col:/^#[0-9a-f]{6}$/i.test(a[2])?a[2]:COL.하늘,week:isNaN(w)?monday(new Date()):monday(w),goal:t(a[4],40),todo:t(a[5],2000),good:t(a[6],50),fix:t(a[7],50),opt:o,subs,items:a[10].slice(0,400).flatMap(it(0)),auto:a[11].slice(0,400).flatMap(it(1))}}
+ const w=new Date(t(a[3],10)+'T00:00');return{...load('blank'),name:t(a[1],10),col:/^#[0-9a-f]{6}$/i.test(a[2])?a[2]:COL.하늘,week:isNaN(w)?monday(new Date()):monday(w),goal:t(a[4],150),todo:t(a[5],2000),good:t(a[6],50),fix:t(a[7],50),opt:o,subs,items:a[10].slice(0,400).flatMap(it(0)),auto:a[11].slice(0,400).flatMap(it(1))}}
 const pipe=async(b,T)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(T)).arrayBuffer());
 async function encode(){let b=new TextEncoder().encode(JSON.stringify(pack())),k='r';if(self.CompressionStream)try{b=await pipe(b,new CompressionStream('deflate'));k='z'}catch{}
  let t='';for(const v of b)t+=String.fromCharCode(v);return'SP1.'+k+'.'+btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
@@ -385,7 +395,9 @@ $('keep').addEventListener('click',()=>{hist=[JSON.stringify(mine)];mine=null;re
 
 /* 저장: 300dpi */
 let dl=null;const hosted=!!window.claude?.use;if(hosted)claude.use('downloads').then(d=>dl=d).catch(()=>{});
-async function sheet(){seen='';paint(document.createElement('canvas').getContext('2d'),1);await fonts();const c=document.createElement('canvas');c.width=3508;c.height=2480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,3508,2480);paint(x,3508/1123);return c}
+/* 빈 양식: 칠하는 동안만 빈 계획표로 바꿔 두었다가 되돌린다. 색은 그대로 쓴다 */
+function paper(x,k,bl){if(!bl)return paint(x,k);const a=S,b=auto;S={...load('blank'),col:a.col};auto=[];try{paint(x,k,null,true)}finally{S=a;auto=b}}
+async function sheet(bl){seen='';paper(document.createElement('canvas').getContext('2d'),1,bl);await fonts();const c=document.createElement('canvas');c.width=3508;c.height=2480;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,3508,2480);paper(x,3508/1123,bl);return c}
 const blob=(c,t,q)=>new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(Error('blob')),t,q));
 async function toPdf(c){const j=new Uint8Array(await(await blob(c,'image/jpeg',.94)).arrayBuffer()),en=new TextEncoder,parts=[],off=[];let n=0;const w=s=>{const b=typeof s=='string'?en.encode(s):s;parts.push(b);n+=b.length},ob=(i,s)=>{off[i]=n;w(i+' 0 obj\n'+s)};
  const ct='q 841.89 0 0 595.28 0 0 cm /I Do Q';w('%PDF-1.4\n');ob(1,'<</Type/Catalog/Pages 2 0 R>>\nendobj\n');ob(2,'<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n');
@@ -394,12 +406,13 @@ async function toPdf(c){const j=new Uint8Array(await(await blob(c,'image/jpeg',.
  const xr=n;w('xref\n0 6\n0000000000 65535 f \n'+[1,2,3,4,5].map(i=>String(off[i]).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n${xr}\n%%EOF`);return new Blob(parts,{type:'application/pdf'})}
 let url;const show=(b,t,m)=>{if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);$('pi').src=url;$('pt').textContent=t;$('pm').textContent=m;$('pic').showModal()};
 $('pc').addEventListener('click',()=>$('pic').close());
-async function save(ext,btn){const t=btn.textContent;btn.disabled=true;btn.textContent='만드는 중';try{const c=await sheet(),b=ext=='pdf'?await toPdf(c):await blob(c,'image/png'),fn='주간공부계획표'+(S.name?'_'+S.name.replace(/[^\p{L}\p{N}_-]/gu,''):'')+'.'+ext;
+async function save(ext,btn,bl){const t=btn.textContent;btn.disabled=true;btn.textContent='만드는 중';try{const c=await sheet(bl),b=ext=='pdf'?await toPdf(c):await blob(c,'image/png'),fn='주간공부계획표'+(bl?'_빈양식':S.name?'_'+S.name.replace(/[^\p{L}\p{N}_-]/gu,''):'')+'.'+ext;
   if(!hosted){const fl=new File([b],fn,{type:b.type});if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[fl]}))try{await navigator.share({files:[fl]});return}catch(e){if(e.name=='AbortError')return}finally{btn.disabled=false;btn.textContent=t}
    const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4)}
   else if(dl)try{await dl.save({filename:fn,data:b})}catch(e){if(!/declin|cancel|denied|abort/i.test((e?.code||'')+(e?.name||'')+(e?.message||'')))throw e}
   else show(ext=='pdf'?await blob(c,'image/png'):b,'이미지로 저장하세요',(ext=='pdf'?'이 화면에서는 PDF를 바로 내려받을 수 없어요. ':'')+'그림을 길게 누르거나 마우스 오른쪽 버튼으로 눌러 저장하세요.')}
  catch(e){$('warn').hidden=false;$('warn').textContent='저장하지 못했어요. 잠시 뒤 다시 눌러 주세요.'}btn.disabled=false;btn.textContent=t}
+$('bpdf').addEventListener('click',e=>save('pdf',e.currentTarget,true));$('bpng').addEventListener('click',e=>save('png',e.currentTarget,true));
 $('png').addEventListener('click',e=>save('png',e.currentTarget));$('pdf').addEventListener('click',e=>save('pdf',e.currentTarget));
 
 const start=d=>{let s=d?.S;mine=d?.mine||null;if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch{}S=s?.items?{...load('blank'),...s}:load('mid');render()};
