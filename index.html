@@ -101,7 +101,6 @@ details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
 <ul id="sug"></ul><button id="next" class="go" style="width:100%;margin-top:10px">피드백 반영해 다음 주 만들기</button>
 <label style="margin-top:14px">잘한 점<input id="f-good" maxlength="50" autocomplete="off"></label><label style="margin-top:10px">고칠 점<input id="f-fix" maxlength="50" autocomplete="off"></label></section>
 </div></main>
-<footer style="max-width:1500px;margin:auto;padding:4px max(16px,2vw) 28px;text-align:center;font-size:14px">The극적인 윤리, 통합사회 김상권 선생님이 클로드(Claude)를 활용해서 만든 공부 계획표입니다. 학습·수업용으로 자유롭게 인쇄하고 나눠 쓸 수 있습니다. 상업적 이용은 삼가 주세요.</footer>
 <style>
 dialog{border:0;border-radius:16px;padding:20px;width:min(460px,calc(100vw - 24px));max-height:92vh;background:var(--card);color:var(--ink);overflow:auto}
 dialog::backdrop{background:#0009}
@@ -228,7 +227,7 @@ function paint(x,k,out,bl){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft=
   const ty=y-23<gy?y+h+3:y-23;R(X,ty,cw-4,20,5,c);T(tg,X+cw/2-2,ty+14.5,13,700,'#fff','center')}
  const dm=[0,0,0,0,0,0,0];for(const it of all())if(it.c=='study')for(const d of it.d)dm[d]+=it.e-it.s;const mx=Math.max(60,...dm);
  T('자습',gx-8,751,12,700,ink,'right');dm.forEach((m,d)=>{const X=gx+d*cw+4;if(bl){T('시간          분',X+cw-14,751,12,400,soft,'right');x.strokeStyle='#b9bdc6';x.lineWidth=1;x.beginPath();x.moveTo(X,758);x.lineTo(X+cw-10,758);x.stroke();return}T(du(m),X+cw/2-4,751,13,700,ink,'center');R(X,758,cw-8,7,3.5,'#eceef1');if(m)R(X,758,(cw-8)*m/mx,7,3.5,t.mid)});
- if(bl)T(CREDIT,1095,782,10.5,400,soft,'right');
+ 
  /* 오른쪽 게이지 */
  const sx=853,sw=242;let y=102;const FB=688;
  if(bl){T('공부 게이지',sx,y,17,700);T('30분 공부하면 한 칸씩 칠하기',sx+sw,y,11,400,soft,'right');y+=30;
