@@ -195,8 +195,10 @@ function paint(x,k,out,bl){x.setTransform(k,0,0,k,0,0);const ink='#2b2d33',soft=
  x.fillStyle='#fff';x.fillRect(0,0,1123,794);x.fillStyle=t.bd;x.fillRect(0,0,1123,76);
  let tx=28;x.font='400 30px '+H;if(S.name){T(S.name,tx,41,30,400,t.ac,'left',H);tx+=x.measureText(S.name).width}else{x.strokeStyle=t.ac;x.lineWidth=1.5;x.beginPath();x.moveTo(tx,46);x.lineTo(tx+120,46);x.stroke();tx+=124}
  T('의 주간 공부 계획표',tx,41,30,400,ink,'left',H);
- const w0=new Date(S.week+'T00:00'),dt=i=>{const d=new Date(w0);d.setDate(d.getDate()+i);return d.getMonth()+1+'.'+d.getDate()};
- if(bl){for(const[q,w]of[['년',74],['월',118],['일',162],['~',180],['월',224],['일',268]])T(q,w,65,13,600,t.ac);T('다짐',330,64,13,600,t.ac);x.strokeStyle=t.ac;x.lineWidth=1;x.beginPath();x.moveTo(362,67);x.lineTo(820,67);x.stroke()}else{T(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6),29,64,13,600,t.ac);const gl=45+x.measureText(w0.getFullYear()+'년 '+dt(0)+' ~ '+dt(6)).width;const gt=S.goal===CREDIT?'':S.goal.replace(/\s+/g,' ').trim(),gw=848-gl;x.font='400 13px '+F;if(gt)if(x.measureText(gt).width<=gw)T(gt,gl,64,13);else wrap(gt,gw,11,400,2).forEach((q,i)=>T(q,gl,57+i*14,11))}
+ const w0=new Date(S.week+'T00:00'),dt=i=>{const d=new Date(w0);d.setDate(d.getDate()+i);return d.getMonth()+1+'. '+d.getDate()+'.'},w6=new Date(w0);w6.setDate(w6.getDate()+6);
+ /* 해가 바뀌는 주에만 끝 날짜에도 연도를 쓴다 */
+ const span=w0.getFullYear()+'. '+dt(0)+' ~ '+(w6.getFullYear()!=w0.getFullYear()?w6.getFullYear()+'. ':'')+dt(6);
+ if(bl){for(const[q,w]of[['년',74],['월',118],['일',162],['~',180],['월',224],['일',268]])T(q,w,65,13,600,t.ac);T('다짐',330,64,13,600,t.ac);x.strokeStyle=t.ac;x.lineWidth=1;x.beginPath();x.moveTo(362,67);x.lineTo(820,67);x.stroke()}else{T(span,29,64,13,600,t.ac);const gl=45+x.measureText(span).width;const gt=S.goal===CREDIT?'':S.goal.replace(/\s+/g,' ').trim(),gw=848-gl;x.font='400 13px '+F;if(gt)if(x.measureText(gt).width<=gw)T(gt,gl,64,13);else wrap(gt,gw,11,400,2).forEach((q,i)=>T(q,gl,57+i*14,11))}
  /* 연필 */
  x.save();x.translate(868,46);x.rotate(-.07);const pc0=t.mid,dk=mix(t.mid,t.ac,.45),lt=mix(t.mid,'#ffffff',.4);
  x.fillStyle='#f2b8b5';x.beginPath();x.roundRect(196,-11,24,22,[0,8,8,0]);x.fill();x.fillStyle='#c9ced6';x.fillRect(180,-11,17,22);x.fillStyle='#aab0ba';x.fillRect(184,-11,2,22);x.fillRect(190,-11,2,22);
